@@ -11,7 +11,7 @@
   ledger.py brief                                   セッション開始時の表示
 状態: open → fixed → verified。見送り=wontfix（理由必須）、保留=deferred（きっかけ必須）。
 verified にできるのは apply-verify だけ。検証結果のファイルに `VERIFIER: <役>` があり、直した人（fixed_by）と別で、codex.sh verify 経由（CODEX_VERIFY=1）の時だけ受け付ける。
-期限（due）: この話（既定）／章末／巻末。章末の指摘は、その章の関門（arc_*）で初めて検査する。毎話に持ち込まない。
+期限（due）: この話（既定）／章の中。「章の中」の指摘は、章のまとまりのレビュー（arc_*）で初めて検査する。毎話に持ち込まない。
 """
 import sys, os, re, csv, argparse, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,7 +58,7 @@ def main():
             parts = [x.strip() for x in m.group(1).split("|")]
             if len(parts) < 4: print("形式エラー（severity|指摘|原因の型|直す/見送り:理由/保留:きっかけ）:", line.strip()); return 1
             sev, text, cause, act = parts[:4]; accept = parts[5] if len(parts) > 5 else ""; due = parts[4] if len(parts) > 4 and parts[4] else "この話"
-            if due not in ("この話", "章末", "巻末"): print("期限は この話／章末／巻末:", line.strip()); return 1
+            if due not in ("この話", "章の中"): print("期限は この話／章の中:", line.strip()); return 1
             if sev not in ("must", "should", "info"): print("severity は must/should/info:", line.strip()); return 1
             if any(x["target"] == target and x["finding"] == clean(text) for x in rows): continue
             r = {c: "" for c in COLS}; r.update(id=nid(rows), date=datetime.date.today().isoformat(), source="レビュー", target=target, severity=sev, finding=clean(text), cause=clean(cause), due=due, accept=clean(accept))
@@ -103,7 +103,7 @@ def main():
         for nl in txt.splitlines():
             mn = re.match(r"^NEW:\s*(must|should|info)\s*\|\s*(.+?)\s*\|\s*(.*)$", nl.strip())
             if mn:
-                rr = {c: "" for c in COLS}; rr.update(id=nid(rows), date=datetime.date.today().isoformat(), source="検証", target=target, severity="should" if mn.group(1) == "must" else mn.group(1), finding=clean(mn.group(2)), cause=clean(mn.group(3)), status="open", due="章末")
+                rr = {c: "" for c in COLS}; rr.update(id=nid(rows), date=datetime.date.today().isoformat(), source="検証", target=target, severity="should" if mn.group(1) == "must" else mn.group(1), finding=clean(mn.group(2)), cause=clean(mn.group(3)), status="open", due="章の中")
                 rows.append(rr)
         for line in txt.splitlines():
             m = re.match(r"^VERIFY:\s*(F-\d+)\s*\|\s*(pass|fail)\s*\|\s*(.*)$", line.strip())
@@ -120,7 +120,7 @@ def main():
         t = rest[0]; mr = re.match(r"^(?:arc|opening)_(\d+)-(\d+)$", t)
         def in_scope(r):
             if r["target"] == t: return r.get("due", "") in ("", "この話") or mr is not None
-            if mr and re.match(r"^\d+$", r["target"]) and int(mr.group(1)) <= int(r["target"]) <= int(mr.group(2)): return r.get("due", "") in ("この話", "", "章末")
+            if mr and re.match(r"^\d+$", r["target"]) and int(mr.group(1)) <= int(r["target"]) <= int(mr.group(2)): return r.get("due", "") in ("この話", "", "章の中")
             return False
         bad = [r for r in rows if in_scope(r) and r["severity"] == "must" and is_unresolved(r)]
         if bad: print(f"NG 未解決の must が {len(bad)} 件（{rest[0]}）"); show(bad); return 1
