@@ -2,9 +2,9 @@
 # Codex に役割を渡して実行する（codex exec を直接使う。並列実行できる）。
 #
 #   scripts/codex.sh run <役割> <出力先> <対象...>
-#   scripts/codex.sh review episode <NNN> [--full | --roles "…"]  既定は暫定の5人。--full で全役。話に合わせて --roles で選ぶ（docs/cadence.md）
+#   scripts/codex.sh review episode <NNN> [--full]  既定は暫定の5人。--full で全役（docs/cadence.md）
 #   scripts/codex.sh review plot <NNN>              書く前のプロットを4人で読み、統合
-#   scripts/codex.sh review arc <NNN> <NNN> [--roles "…"]   G5 章のまとまり: 確定稿の通し読み＋プロットと全体構成、統合。役は章に合わせて選ぶ
+#   scripts/codex.sh review arc <NNN> <NNN>         G5 章のまとまり: 確定稿の通し読み＋プロットと全体構成、統合
 #   scripts/codex.sh review pitch                   G1 企画: 企画書と全体構成（9人。反対役・審査員を含む）、統合
 #   scripts/codex.sh review package                 G2 パッケージ: 一覧に出る情報だけ（5人）、統合
 #   scripts/codex.sh review opening <NNN> <NNN>     G3 冒頭: 第1〜3話の確定前（8人。審査員・反対役・文体）、統合
@@ -102,9 +102,8 @@ case "$cmd" in
     case "$kind" in
       episode)
         n="$1"; f="manuscript/draft/$n.md"; [ -f "$f" ] || { echo "初稿がありません: $f"; exit 1; }
-        roles="rv-editor rv-ranker rv-continuity rv-style rv-regress"   # 既定は暫定。話に合わせて --roles で選ぶ（docs/cadence.md）
+        roles="rv-editor rv-ranker rv-continuity rv-style rv-regress"   # 既定は暫定（docs/cadence.md）
         [ "${2:-}" = "--full" ] && roles="rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic rv-regress"
-        [ "${2:-}" = "--roles" ] && roles="$3"
         PRE_CMD="scripts/rules-check.sh --scope episode $f > review/$n/rules-check.md"
         panel "review/$n" "$roles" "$f" "plot/episodes/$n.md review/$n/rules-check.md" ;;
       plot)
@@ -114,8 +113,7 @@ case "$cmd" in
         a="$1"; b="$2"
         texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/final/$i.md"; done | tr '\n' ' ')
         extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
-        aroles="rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-emotion rv-comic rv-continuity rv-style dv-story jd-editor jd-ranking rv-regress"   # 既定は暫定。章に合わせて --roles で選ぶ
-        [ "${3:-}" = "--roles" ] && aroles="$4"
+        aroles="rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-emotion rv-comic rv-continuity rv-style dv-story jd-editor jd-ranking rv-regress"   # 既定は暫定
         PRE_CMD="scripts/rules-check.sh --scope arc $texts > review/arc_${a}-${b}/rules-check.md"
         panel "review/arc_${a}-${b}" "$aroles" "$texts" "$extras plot/series.md review/arc_${a}-${b}/rules-check.md" ;;
       pitch)
