@@ -1,21 +1,33 @@
 ---
 name: episode
-description: 連載の1話を、プロット→Codexのプロットレビュー→初稿→Codexのレビュアー9人→編集長の判断→機械修正と改稿→確定→記録まで進める。「第◯話を書く」「次の話」「続きを書いて」で使う。引数は話数（例: 004）。
+description: 連載の1話を、プロット→Codexのプロットレビュー→初稿→Codexのレビュアー→編集長の判断→機械修正と改稿→確定→記録まで進める。第1〜3話は冒頭の関門（G3）を通してからまとめて確定する。「第◯話を書く」「次の話」「続きを書いて」で使う。引数は話数（例: 004）。
 ---
 
 # 1話を書く
 
-手順は `docs/workflow.md`「2. 連載」。話数は3桁（`NNN`）。Codex の作業は `scripts/codex.sh` を Bash の `run_in_background` で回し、完了通知を待つ。
+手順は `docs/workflow.md`「2. 連載」。話数は3桁（`NNN`）。Codex の作業は `scripts/codex.sh` を `run_in_background` で回し、完了通知を待つ。`review` が「中断」で終わった、または STOP が出た時は、次の工程に進まず判断を保留する。
 
-1. `HANDOFF.md` で現在地を確認。直前の話が `manuscript/final/` に無ければ、そちらを先に確定させる。
-2. `plot/episodes/<NNN>.md` が無ければ plotter に作らせる。
-3. `scripts/codex.sh review plot <NNN>` → `review/<NNN>/plot/summary.md` だけを読み、「必ず直す」があれば plotter に1回直させる。
+## 第1〜3話（G3 を通してから確定する）
+1. 第1話のプロットの前に、**本人に主人公の最初の選択と、第1話の山場の台詞（または代わりに譲れない一言）を決めてもらい**、`media/author-notes.md` に記録して、プロットに入れる。
+2. 第1・2・3話を、plotter → `review plot` → writer の順に、**直前話は初稿（`manuscript/draft/`）でつないで**書く（第2話は第1話の初稿の最後の場面を読む）。プロットの冒頭に、直前話の終幕から引き継ぐ状況と人物の状態を書く。
+3. 3話の初稿が揃ったら `scripts/codex.sh review opening 001 003`（G3）。**冒頭3行の継続判断と、第3話末の「次を読むか」は別に集計されたものを見る。**
+4. 以降は下の「確定まで」の6〜9へ。確定は3話まとめて行う。
+
+## 第4話以降
+1. `HANDOFF.md` で現在地を確認。直前の話が `manuscript/final/` に無ければ先に確定させる。
+2. `plot/episodes/<NNN>.md` が無ければ plotter に作らせる。**章の山場の話は、先に本人に選択と台詞を決めてもらい `media/author-notes.md` に記録する。**
+3. `scripts/codex.sh review plot <NNN>` → summary だけを読み、「必ず直す」・STOP があれば plotter に1回直させる。
 4. writer に初稿を書かせる（パスを渡す。本文を貼らない）。
-5. `scripts/codex.sh review episode <NNN>`（レビュアー9人が並行、rv-chief が統合）。
-6. **`review/<NNN>/summary.md` と `rule-proposals.md` だけを読み**、`review/<NNN>/decision.md` を書く（直す項目と指摘元のレビュアー名、機械修正、採用するルール案）。採用したルール案は `rules/style.md` に入れる。
+5. `scripts/codex.sh review episode <NNN>`。
+
+## 確定まで
+6. **`summary.md` と `rule-proposals.md` だけを読み**、`review/<NNN>/decision.md` を書く（直す項目と指摘元、機械修正、採用するルール案。STOP は `docs/gates.md` に従う）。採用したルール案は `rules/style.md` に入れる。重要な修正は `media/metrics/changes.md` に記録する。
 7. 機械修正があれば `scripts/codex.sh run fixer review/<NNN>/fixer.md review/<NNN>/decision.md manuscript/draft/<NNN>.md`。続けて writer に改稿させる（1回）。
-8. 編集長が改稿を頭から通読し、問題がなければ `manuscript/final/<NNN>.md` に移す。
-9. `scripts/codex.sh run archivist HANDOFF.md manuscript/final/<NNN>.md plot/episodes/<NNN>.md review/<NNN>/decision.md`。commit して push。
-10. 話数が3の倍数なら、次の話に入る前に `scripts/codex.sh review arc <NNN-2> <NNN>` を回し、summary を読んで次の3話のプロットに反映する。
+8. 確定前に機械で確認する: `grep -n "【要確認" manuscript/draft/<NNN>.md`（残っていれば確定しない）、`rules/style.md` の機械で拾える禁止表記。編集長が改稿を頭から通読し、問題がなければ `manuscript/final/<NNN>.md` に移す。
+9. `scripts/codex.sh run archivist review/<NNN>/archivist.md HANDOFF.md manuscript/final/<NNN>.md plot/episodes/<NNN>.md review/<NNN>/decision.md`。commit して push。
+10. 話数が3の倍数（第1〜3話を除く）なら、次の話に入る前に `scripts/codex.sh review arc <NNN-2> <NNN>`（G5）。summary を読み、STOP は保留、条件付きは次の3話のプロットへの反映先を `decision.md` に書いてから再開する。
+
+## G4（初回の公開前）
+`docs/gates.md` の G4 を1項目ずつ確認して `decision.md` に書き、本人の承認をもらう。公開・投稿は本人が行う。
 
 本人への報告は、確定した話数・字数・読者役4人の「次を読むか」・本人に決めてほしい点だけ。

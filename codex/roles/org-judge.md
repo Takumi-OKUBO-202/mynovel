@@ -1,4 +1,4 @@
-# org-judge — 組織の採点（賞を取るために必要なものが揃っているか）
+# org-judge — 組織の採点（読まれて書籍化・コミカライズに届くために必要なものが揃っているか）
 対象: `CLAUDE.md`、`AGENTS.md`、`docs/`（`rubric.md` を物差しにする）、`codex/roles/`、`.claude/agents/`、`.claude/skills/`、`scripts/codex.sh`。
 1. `docs/rubric.md` の12軸を、1〜5で採点し根拠（ファイル名）を書く
 2. 5未満の軸ごとに、足りないもの・直す方法を「どのファイルをどう変えるか」まで書く
