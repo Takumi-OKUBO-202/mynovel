@@ -6,22 +6,28 @@
 #   scripts/codex.sh review plot <NNN>              書く前のプロットを4人で読み、統合
 #   scripts/codex.sh review arc <NNN> <NNN>         G5 章の終わり: 確定稿の通し読み＋プロットと全体構成（8人）、統合
 #   scripts/codex.sh review pitch                   G1 企画: 企画書と全体構成（9人。反対役・審査員を含む）、統合
-#   scripts/codex.sh review package                 G2 パッケージ: タイトル・あらすじ・タグ（5人）、統合
-#   scripts/codex.sh review opening <NNN> <NNN>     G3 冒頭: 第1〜3話の確定前（7人。審査員・反対役）、統合
+#   scripts/codex.sh review package                 G2 パッケージ: 一覧に出る情報だけ（5人）、統合
+#   scripts/codex.sh review opening <NNN> <NNN>     G3 冒頭: 第1〜3話の確定前（8人。審査員・反対役・文体）、統合
 #   scripts/codex.sh review offer                   G6 書籍化・コミカライズの打診前（6人）、統合
 #   scripts/codex.sh review org                     組織の採点（org-judge・dv-org）、統合
 #
 # 役割の中身は codex/roles/<役割>.md。結果は出力先に書かれ、ログは .codex-logs/。
-# 同時実行数は CODEX_PAR（既定 5）。CODEX_DRY=1 で実行せずに表示だけ。
+# 同時実行数は CODEX_PAR（既定 5）。CODEX_DRY=1 で、ファイルに触れず表示だけ。
 #
-# 安全策: review の前に、同じフォルダの前回の結果を <フォルダ>/_old/<日時>/ に退避する
-#         （古い GO が混ざらない）。役割が1つでも失敗したら統合せず、非ゼロで終了する。
+# 安全策:
+#  - 読者役（rv-ranker・rv-character・rv-newcomer・rv-buyer・jd-screener）には本文（texts）だけを渡す。
+#    設定・プロット・企画書などの資料（extras）は他の役にだけ渡す。
+#  - review の前に、同じフォルダの前回の結果を <フォルダ>/_old/<日時>/ に退避する
+#    （decision*.md は編集長の判断記録なので退避しない）。古い GO が混ざらない。
+#  - 役割が1つでも失敗・欠測なら統合せず、非ゼロで終了する（判断は保留）。
+#  - 単独実行は、成功するまで既存の出力を保持し、失敗したら元に戻す。
 set -uo pipefail
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 cd "$ROOT"
 mkdir -p .codex-logs
 PAR="${CODEX_PAR:-5}"
+READERS="rv-ranker rv-character rv-newcomer rv-buyer jd-screener"
 
 effort_of() {
   case "$1" in
@@ -33,40 +39,55 @@ effort_of() {
 run_one() {  # role out targets...
   local role="$1" out="$2"; shift 2
   [ -f "codex/roles/$role.md" ] || { echo "役割がありません: $role" >&2; return 1; }
-  mkdir -p "$(dirname "$out")"
   if [ "${CODEX_DRY:-}" = 1 ]; then echo "DRY  $role -> $out | 対象: $*"; return 0; fi
+  mkdir -p "$(dirname "$out")"
   local prompt="AGENTS.md と codex/roles/${role}.md を読み、その役割を実行してください。
 対象: $*
 出力先: ${out}
 書いてよいのは出力先（と役割ファイルが明示したファイル）だけです。git の commit / push はしないでください。終わったら出力先のパスだけを返してください。"
   local log=".codex-logs/$(date +%Y%m%d-%H%M%S)_${role}_$$_$RANDOM"
-  rm -f "$out"
+  local prev=""
+  if [ -e "$out" ]; then prev="$out.prev.$$"; mv "$out" "$prev"; fi
   if codex exec -C "$ROOT" -s workspace-write --ephemeral \
        -c model_reasoning_effort="$(effort_of "$role")" \
        -o "$log.last" "$prompt" > "$log.log" 2>&1 && [ -s "$out" ]; then
+    [ -n "$prev" ] && rm -f "$prev"
     echo "OK   $role -> $out"
   else
+    rm -f "$out"; [ -n "$prev" ] && mv "$prev" "$out"
     echo "FAIL $role（ログ: $log.log）"; return 1
   fi
 }
-export -f run_one effort_of
-export ROOT CODEX_DRY
 
-panel() {  # outdir "roles..." targets...
-  local outdir="$1" roles="$2"; shift 2
-  local targets="$*"
-  if [ -d "$outdir" ] && ls "$outdir"/*.md >/dev/null 2>&1; then
-    local old="$outdir/_old/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$old"; mv "$outdir"/*.md "$old"/
+run_role() {  # role outdir "texts" "extras"
+  local role="$1" outdir="$2" texts="$3" extras="$4" t
+  case " $READERS " in
+    *" $role "*)
+      if [ "$role" = jd-screener ] && [ -f media/package.md ]; then t="media/package.md $texts"; else t="$texts"; fi ;;
+    *) t="$texts $extras" ;;
+  esac
+  run_one "$role" "$outdir/$role.md" $t
+}
+export -f run_one run_role effort_of
+export ROOT CODEX_DRY READERS
+
+panel() {  # outdir "roles..." "texts" "extras"
+  local outdir="$1" roles="$2" texts="$3" extras="${4:-}"
+  if [ "${CODEX_DRY:-}" != 1 ] && [ -d "$outdir" ] && [ -n "$(find "$outdir" -maxdepth 1 -name '*.md' ! -name 'decision*.md' -print -quit)" ]; then
+    local old="$outdir/_old/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$old"
+    find "$outdir" -maxdepth 1 -name '*.md' ! -name 'decision*.md' -exec mv {} "$old"/ \;
   fi
-  mkdir -p "$outdir"
-  printf '%s\n' $roles | xargs -P "$PAR" -I{} bash -c 'run_one "$1" "$2/$1.md" $3' _ {} "$outdir" "$targets"
-  local missing=""
-  for r in $roles; do [ "${CODEX_DRY:-}" = 1 ] || [ -s "$outdir/$r.md" ] || missing="$missing $r"; done
-  if [ -n "$missing" ]; then
-    echo "中断: 次の役割の結果がありません:$missing。統合しません（判断を保留）。再実行してください。" >&2
-    return 1
+  [ "${CODEX_DRY:-}" = 1 ] || mkdir -p "$outdir"
+  printf '%s\n' $roles | xargs -P "$PAR" -I{} bash -c 'run_role "$1" "$2" "$3" "$4"' _ {} "$outdir" "$texts" "$extras"
+  local rc=$? missing=""
+  if [ "${CODEX_DRY:-}" != 1 ]; then
+    for r in $roles; do [ -s "$outdir/$r.md" ] || missing="$missing $r"; done
+    if [ "$rc" -ne 0 ] || [ -n "$missing" ]; then
+      echo "中断: 失敗または欠測の役割があります（${missing:- 終了コード $rc}）。統合しません（判断は保留）。再実行してください。" >&2
+      return 1
+    fi
   fi
-  run_one rv-chief "$outdir/summary.md" "$outdir/ 内の今回の全レビュー（${roles}）。_old/ は読まない。本文: ${targets}。rule-proposals.md も $outdir/ に書く"
+  run_one rv-chief "$outdir/summary.md" "$outdir/ 内の今回の全レビュー（${roles}）。_old/ は読まない。本文: ${texts}。資料: ${extras}。rule-proposals.md も $outdir/ に書く"
 }
 
 cmd="${1:-}"; shift || true
@@ -78,26 +99,29 @@ case "$cmd" in
     case "$kind" in
       episode)
         n="$1"; f="manuscript/draft/$n.md"; [ -f "$f" ] || { echo "初稿がありません: $f"; exit 1; }
-        panel "review/$n" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic" "$f" ;;
+        panel "review/$n" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic" "$f" "plot/episodes/$n.md" ;;
       plot)
         n="$1"; f="plot/episodes/$n.md"; [ -f "$f" ] || { echo "プロットがありません: $f"; exit 1; }
-        panel "review/$n/plot" "rv-editor rv-ranker rv-continuity rv-comic" "$f" ;;
+        panel "review/$n/plot" "rv-editor rv-ranker rv-continuity rv-comic" "$f" "plot/series.md" ;;
       arc)
         a="$1"; b="$2"
-        files=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/final/$i.md plot/episodes/$i.md"; done | tr '\n' ' ')
-        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer dv-story jd-editor jd-ranking" "$files plot/series.md" ;;
+        texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/final/$i.md"; done | tr '\n' ' ')
+        extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
+        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer dv-story jd-editor jd-ranking" "$texts" "$extras plot/series.md" ;;
       pitch)
-        panel "review/pitch" "rv-editor rv-ranker rv-buyer rv-comic media-mix dv-premise jd-editor jd-ranking mk-platform" "concept/pitch.md plot/series.md concept/market.md concept/platform.md" ;;
+        panel "review/pitch" "rv-editor rv-ranker rv-buyer rv-comic media-mix dv-premise jd-editor jd-ranking mk-platform" "concept/pitch.md" "plot/series.md concept/market.md concept/platform.md" ;;
       package)
-        panel "review/package" "mk-package jd-screener rv-ranker rv-newcomer dv-premise" "media/package.md concept/market.md" ;;
+        panel "review/package" "mk-package jd-screener rv-ranker rv-newcomer dv-premise" "media/package.md" "concept/market.md" ;;
       opening)
-        a="$1"; b="$2"; files=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/draft/$i.md"; done | tr '\n' ' ')
-        panel "review/opening_${a}-${b}" "jd-screener jd-editor jd-ranking dv-story rv-ranker rv-character rv-newcomer" "media/package.md $files" ;;
+        a="$1"; b="$2"
+        texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/draft/$i.md"; done | tr '\n' ' ')
+        extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
+        panel "review/opening_${a}-${b}" "jd-screener jd-editor jd-ranking dv-story rv-ranker rv-character rv-newcomer rv-style" "$texts" "media/package.md $extras plot/series.md rules/style.md" ;;
       offer)
-        panel "review/offer" "jd-editor jd-ranking jd-screener dv-premise media-mix mk-platform" "media/package.md concept/pitch.md concept/platform.md plot/series.md manuscript/final/ media/author-notes.md" ;;
+        panel "review/offer" "jd-editor jd-ranking jd-screener dv-premise media-mix mk-platform" "manuscript/final/" "media/package.md concept/pitch.md concept/platform.md media/production-log.md media/author-notes.md plot/series.md art/characters.md media/arcs/ media/submission/" ;;
       org)
-        panel "review/org" "org-judge dv-org" "CLAUDE.md AGENTS.md docs/ codex/roles/ .claude/ scripts/codex.sh" ;;
+        panel "review/org" "org-judge dv-org" "CLAUDE.md AGENTS.md docs/ codex/roles/ .claude/ scripts/codex.sh" "" ;;
       *) echo "review の種類: episode|plot|arc|pitch|package|opening|offer|org"; exit 1 ;;
     esac ;;
-  *) sed -n '2,20p' "$0"; exit 1 ;;
+  *) sed -n '2,28p' "$0"; exit 1 ;;
 esac

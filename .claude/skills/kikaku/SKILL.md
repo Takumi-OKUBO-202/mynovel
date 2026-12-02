@@ -13,5 +13,5 @@ description: 新しい作品の企画を立ち上げる。掲載規約の確認�
 4. 両方の推し案を表にして本人に選んでもらう（AskUserQuestion、最大4択）。**本人に「この作品の核」（主人公が何を選ぶ話か）を一言で書いてもらい、`media/author-notes.md` に記録する。**
 5. series-architect → `scripts/codex.sh review pitch`（G1）→ summary を読む。STOP・条件付きなら series-architect に直させ、**直しと照合した結果**を `decision.md` に書いて再度 `review pitch`（同じ指摘で STOP が2回続いたら設計に戻す）。
 6. **企画書を本人に見せて承認をもらう。承認前に bible とプロットに進まない。**
-7. setting-keeper → marketer（`media/package.md`）→ `scripts/codex.sh review package`（G2）→ `art-director`・`artist`・`art-checker`（この順に `run`）→ plotter（第1〜3話）。
+7. setting-keeper → marketer（`media/package.md`）→ `scripts/codex.sh review package`（G2。採用案と点を `review/package/decision.md` に）→ `art-director`・`artist`・`art-checker`（この順に `run`。`art-checker` が作り直しと判定したら、仕様か画像を直して再検品し、合格画像を基準にする）→ **本人に第1話の最初の選択と山場の台詞（または譲れない一言）を決めてもらい `media/author-notes.md` に記録** → plotter（第1〜3話）。
 8. `HANDOFF.md` を更新し、commit して push する。

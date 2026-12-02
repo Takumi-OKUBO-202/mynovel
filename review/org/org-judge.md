@@ -1,63 +1,67 @@
-# 組織の採点
+# org-judge — 組織の採点
 
-## 8. 賞の規約適合 — 2/5
+**総合判定：要改善**  
+**平均：3.42点（41点 ÷ 12軸）**  
+**最低点：3点**（2 パッケージ、3 冒頭の掴み、7 文章の質、8 掲載・出版の規約適合、9 止める仕組み、10 改善ループ、12 実行可能性と本人の関与）
 
-- **根拠・不足**　`docs/gates.md:7,13,17,21` は「応募する賞の規定（特に AI 利用規定）を確認済み」を G0 の条件とし、疑いがある間は公開・応募を止める。ところが `docs/workflow.md:5–20` と `.claude/skills/kikaku/SKILL.md:8–16` は賞の確認と本人の応募先決定を経ずに企画を進められる。`codex/roles/dv-award.md:2` の入力は企画書・確定稿などを前提とし、企画前の G0 では揃わない。応募前も `scripts/codex.sh:82–83` は `concept/awards.md` を読む審査役と、同ファイルを更新する `mk-contest` を並列に回し、更新元の Muse 報告を渡していない。審査時点の規約と応募する版の組み合わせを確定できず、AI 利用や既発表条件に疑義が残ったまま進む経路がある。
-- **修正**　`.claude/skills/kikaku/SKILL.md` と `docs/workflow.md` の企画冒頭に、`mk-contest` の調査、G0 用の `dv-award` 判定、応募先の本人決定を順に入れる。`codex/roles/mk-contest.md` に公式要項の該当箇所・確認日・実際のAI利用工程と申告要否の照合を、`codex/roles/dv-award.md` に G0 用入力（規約と制作計画）と G6 用入力（最新の規約と提出版全体）を定義する。`scripts/codex.sh` の G6 は規約を先に再確認して版を固定し、審査役にはその版と提出稿を渡す。`docs/gates.md` に字数・完結・期間・既発表・AI利用／申告の照合結果と本人の承認を `decision.md` に残す手順を加える。
+出荷基準は平均4.3以上かつ全軸4以上。採点対象は指定された運用資料・役割・スクリプトで、作品の出来や外部規約への実際の適合は未検証。
 
-**総合判定　要改善**。平均 **3.42/5**（41点 ÷ 12軸）。最低は **賞の規約適合（2/5）**。出荷可の条件は平均4.3以上かつ全軸4以上。採点は指定範囲の組織設計と運用経路に基づく。
+## 8. 掲載・出版の規約適合 — 3/5
+
+- 根拠と不足 — `docs/gates.md:7,11,13,21–22` はG0で本文・画像・宣伝文の適合判定と本人確認を求め、G6では「`mk-platform` が規約 OK」を求める。`codex/roles/mk-platform.md:2–6` の入力はMuse報告で、出力は `concept/platform.md`。一方、`scripts/codex.sh:96–97` の打診前レビューは既存の `concept/platform.md` と作品資料を渡す。現行の規約・打診先・実際の制作工程に照らす入力と、今回の合否を返す出力が定義されていない。G4も通過記録を確認するだけなので、規定の改定や制作工程の変更、要申告の未対応が残ったまま読者に公開され得る。
+- 修正 — `docs/gates.md` と `.claude/skills/episode/SKILL.md` に、G4で掲載先ごとの公式規定と申告対応を再確認する手順を入れる。`codex/roles/mk-platform.md` にG0の台帳作成とG6の打診先別再判定の入出力を指定し、G6の結果は指定されたレビュー出力へ書く。`scripts/codex.sh` の `review offer` で打診先、公式規定の参照情報、制作工程と申告記録を渡す。「要申告」は対応内容と本人確認を記録し、「合わない」「未確認」が残る対象への公開・打診を止める条件を両関門に明記する。
 
 ## 1. 市場適合 — 4/5
 
-- **根拠・不足**　`codex/roles/market-auditor.md:2–4` は出典・母数・偏りを主張ごとに監査し、`.claude/agents/series-architect.md:16` は「市場の結論のどれに乗るか」を企画書に求める。`codex/roles/dv-premise.md:7` が企画の根拠を再点検する。一方、`docs/workflow.md:10` は「採用・条件付きだけ」を次工程に渡し、条件を誰がいつ解消するかを定めていない。未解消のタグ傾向も企画の根拠に使えてしまう。
-- **修正**　`codex/roles/market-auditor.md` に根拠ごとの識別子と条件・解消状況を記録させ、`.claude/agents/series-architect.md` の企画書で使ったジャンル・タグの根拠をその識別子に結び付ける。`docs/gates.md` の G1 で、未解消の根拠に依存する案は再調査か企画変更に戻す。
+- 根拠と不足 — `codex/roles/market-auditor.md:2–4` は出典・取得日・母数・偏りを監査し、M番号を振る。`.claude/agents/series-architect.md:16` は「引けない主張は『仮説』」とし、`docs/gates.md:8` はG1でM番号を要求する。「条件付き」を引用したときの条件の保存と確認、仮説をG1でどこまで許すかが曖昧で、限られた媒体や期間の傾向を広い読者層の根拠と誤認できる。
+- 修正 — `codex/roles/market-auditor.md` のM項目に適用媒体・調査期間・採用条件を持たせる。`codex/roles/dv-premise.md` と `docs/gates.md` に、企画の主要な市場主張ごとにM番号と適用範囲を照合し、未検証の仮説は検証方法と結果を `review/pitch/decision.md` に記す条件を加える。
 
 ## 2. パッケージ — 3/5
 
-- **根拠・不足**　`.claude/agents/marketer.md:12–18` はタイトル5案以上・あらすじ2案・タグ・表紙指示を、`codex/roles/mk-package.md:3–8` は一覧での見え方と推奨案の選定を求める。`CLAUDE.md:49` には「marketer のパッケージ（G2）」があるが、`docs/workflow.md:15–20` と `.claude/skills/kikaku/SKILL.md:14–17` では起動・選定が抜ける。`scripts/codex.sh:77–78` の G2 には本文が渡らず、本文専用の `rv-ranker`・`rv-newcomer` と、第1〜3話も読む `jd-screener` を同じ入力で呼ぶ。
-- **修正**　`docs/workflow.md` と `.claude/skills/kikaku/SKILL.md` に、企画承認後の `marketer` → 表紙案を含む一覧表示での比較 → `review package` → 編集長による採用案記録を明記する。`codex/roles/jd-screener.md` にパッケージだけで「読みたい」を採点する G2 手順を置き、`scripts/codex.sh` の G2 はその入力で評価できる役だけを呼ぶ。
+- 根拠と不足 — `.claude/agents/marketer.md:12–18` と `codex/roles/mk-package.md:3–8` は複数案を作り、一覧でのクリック判断から組み合わせを選ぶ。`docs/rubric.md:26` はG2を「一覧だけで評価」とするが、同席する `jd-screener` の役割は第1〜3話の本文まで要求する。`scripts/codex.sh:91–92` が渡す時点に本文は含まれず、本文だけを読む `rv-ranker`・`rv-newcomer` や企画書を求める `dv-premise` にも段階別の指示がない。表紙・サムネも審査時点では指示文になり得るため、実際の一覧で読者が見る組み合わせを確かめられない。
+- 修正 — `codex/roles/jd-screener.md` にG2用の一覧だけの判定と2・5軸の分担を明記し、`scripts/codex.sh` では一覧素材を読める役をG2に割り当てる。`.claude/skills/kikaku/SKILL.md` と `docs/gates.md` に、表紙を載せる媒体では一覧相当の縮小画像を確認し、採用案と点数を `review/package/decision.md` に記録してから次工程へ進む手順を書く。
 
 ## 3. 冒頭の掴み — 3/5
 
-- **根拠・不足**　`.claude/agents/writer.md:17` の「冒頭3行で掴む」を `codex/roles/jd-screener.md:2–7` と `codex/roles/rv-ranker.md:4–7` が点検する。`docs/gates.md:10` には `review opening 001 003` があるが、`.claude/skills/episode/SKILL.md:14–19` は各話の初稿レビューから確定に進み、3話揃った時点の G3 判定を呼ばない。下読みが3話通して読む前に、冒頭を確定できる。
-- **修正**　`.claude/skills/episode/SKILL.md` に第1〜3話を暫定稿として揃え、`review opening 001 003` と判定記録を済ませてから3話を確定する経路を加える。`scripts/codex.sh` は3話とパッケージの版を明示し、読者役には3話の本文だけを渡す。`codex/roles/rv-chief.md` に第1話の冒頭3行の判定と第3話末の継続意向を別々に集約させる。
+- 根拠と不足 — `codex/roles/jd-screener.md:3–5` は冒頭3行と第3話末を別々に見る。`.claude/skills/episode/SKILL.md:12–14` も別集計を求めるが、`codex/roles/rv-chief.md:3–4` は「次を読むか」の平均一つだけを指定する。G3の `dv-story` は確定稿・プロット・全体構成を前提とし、`scripts/codex.sh:93–95` はパッケージと初稿を渡す。序盤で離れる読者と第3話まで読んで離れる読者を区別できず、冒頭で直すべき箇所が集計から落ち得る。
+- 修正 — `codex/roles/jd-screener.md` とG3に入る読者役に、第1話冒頭3行の継続可否・理由と第3話末の継続意向を別欄で出す指示を加える。`codex/roles/rv-chief.md` で両欄の分母・欠測・根拠箇所を別々に示す。`codex/roles/dv-story.md` に初稿で判定するG3手順を設け、必要なプロットは `scripts/codex.sh` から当該役だけに渡す。
 
 ## 4. 連載の持続と完結 — 4/5
 
-- **根拠・不足**　`.claude/agents/plotter.md:9–22` は各話の引き・選択・伏線と展開の反復を扱い、`.claude/agents/series-architect.md:21–22` は全体の到達点と巻ごとの山場を扱う。`codex/roles/dv-story.md:2–8` と `docs/gates.md:12` は章の失速を止められる設計だが、`scripts/codex.sh:72–74` が渡すのは確定稿のみで、`dv-story` が求める対応プロットと全体構成が含まれない。中盤の変更が結末や回収予定を壊すかを、その資料で判断できない。
-- **修正**　`.claude/agents/series-architect.md` の全体構成に中盤の転換点・最終話で決着する問い・回収する主要伏線を置く。`scripts/codex.sh` の `arc` で `dv-story` に対応プロットと全体構成を渡し、`.claude/skills/episode/SKILL.md` では G5 判定と次章への反映を記録してから次の執筆へ進む。
+- 根拠と不足 — `.claude/agents/plotter.md:10–22` は毎話の引き・主人公の選択・3話連続の反復防止を指定し、`codex/roles/dv-story.md:3–8` は失速を指摘して止められる。`.claude/agents/series-architect.md:21–22` の「全体の到達点」だけでは、主人公の最終選択や回収必須の伏線が完結の設計に入ったか判定しづらい。`docs/gates.md:12` は「3話ごと・章の終わり」、`.claude/skills/episode/SKILL.md:28` は3の倍数だけで、端数で終わる章の失速を見落とせる。
+- 修正 — `.claude/agents/series-architect.md` に最終対立・主人公の選択・回収必須の伏線・各巻から終幕へつながる変化を出力させる。`.claude/skills/episode/SKILL.md` に章の終端でのG5も明記し、`codex/roles/dv-story.md` に完結までの前提を損なう変更と未回収の伏線を照合する欄を設ける。
 
 ## 5. 独自性 — 4/5
 
-- **根拠・不足**　`.claude/agents/series-architect.md:13–17` は一行コンセプトと「類似作品との距離」を要求し、`codex/roles/dv-premise.md:5` は違いを一言で言えるか問う。`scripts/codex.sh:75–76` は G1 に反対役を呼ぶが、`.claude/skills/kikaku/SKILL.md:14–16` は企画を1回直して本人承認に進み、指摘された類似性を改稿版で点検する手順がない。
-- **修正**　`codex/roles/dv-premise.md` に「定番の型・本作固有の違い・その違いで生まれる場面」を一組で示させる。`.claude/skills/kikaku/SKILL.md` と `docs/gates.md` に、差別化が通過条件になった場合は改稿箇所と条件の照合結果を `decision.md` に記録してから G1 を閉じる手順を加える。
+- 根拠と不足 — `.claude/agents/series-architect.md:13–19` は一行コンセプトと類似作との距離を求め、`codex/roles/dv-premise.md:4–6` は「差別化が一言で言えなければ指摘」する。`codex/roles/rv-buyer.md:3–6` は作品固有の魅力を一言で返すが、`scripts/codex.sh:93–95` のG3には入らず、序盤で固有の魅力を感じた場面を企画時の差別化と照合する指示もない。設定上の違いがあっても、読者には見慣れた導入だけが残り得る。
+- 修正 — `codex/roles/jd-screener.md` の「記憶に残る一点」に、どの選択・台詞・行動で伝わったかを加える。`codex/roles/rv-chief.md` で初見役が挙げた一点をそのまま残し、`docs/gates.md` のG3に、編集長が企画の差別化と実際に伝わった場面を照合する欄を設ける。`.claude/agents/series-architect.md` の必読入力に本人の核を記録した `media/author-notes.md` を加える。
 
 ## 6. キャラの魅力 — 4/5
 
-- **根拠・不足**　`.claude/agents/setting-keeper.md:11,19` は欲しいもの・口調・見た目を正本に持ち、`codex/roles/art-director.md:2` はシルエットの見分けまで設計する。`codex/roles/rv-character.md:3–6` は設定を知らずに台詞・行動から魅力を判断するが、`scripts/codex.sh:79–81` の G3 パネルにいない。各話で指摘が出ても、3話通して誰を好きになったかを冒頭の確定判断に使う項目がない。
-- **修正**　`scripts/codex.sh` の G3 に `rv-character` を本文のみで参加させる。`codex/roles/rv-character.md` に「惹かれた人物がいない」「欲しいもの・口調が本文から判別できない」場合も該当箇所を報告する手順を置き、`codex/roles/rv-chief.md` で初登場から第3話までの改稿項目に反映する。
+- 根拠と不足 — `.claude/agents/setting-keeper.md:9–14` が欲しいものと口調を定義し、`codex/roles/art-director.md:2–4` がシルエットや配色を設計する。`codex/roles/rv-character.md:3–7` は好きになった台詞・行動を引用するが、`codex/roles/rv-chief.md:4–8` にその反応を採否へ結びつける欄がない。`.claude/skills/kikaku/SKILL.md:16` も検品後に作り直す条件を示さない。誰の台詞か分かりにくい箇所や見分けのつかない画像が、強みとして残したい描写と区別されないまま進み得る。
+- 修正 — `codex/roles/rv-chief.md` に、惹かれたキャラと根拠の描写、話者を見失った箇所を各一件まで残す欄を設け、`docs/workflow.md` の改稿判断で保持する描写と直す箇所を指定する。`.claude/skills/kikaku/SKILL.md` に `art-checker` の合格画像を基準に採用し、作り直し判定なら仕様・画像を修正して再検品する手順を加える。
 
-## 7. 文章の質 — 4/5
+## 7. 文章の質 — 3/5
 
-- **根拠・不足**　`codex/roles/rv-style.md:2–6` は規約とAIらしい表現を具体的に照合し、`.claude/skills/episode/SKILL.md:15–17` は機械修正・改稿・通読をつなぐ。`docs/workflow.md:41–44` は本人の指摘を文体規約へ反映する。文体監査の出力先は `codex/roles/market-auditor.md:3` で `concept/style-findings.md` だが、`.claude/skills/kikaku/SKILL.md:10–11` の呼び出し例は全報告を `concept/market.md` へ渡す形で、文体規約の根拠の置き場が曖昧になる。改稿後に指定表記や `【要確認】` の残件を照合する手順もない。
-- **修正**　`.claude/skills/kikaku/SKILL.md` に文体報告の監査を `concept/style-findings.md` へ出力し、本人が確認する `rules/style.md` の案へ反映する手順を置く。`codex/roles/fixer.md` に適用箇所と同型の残件を報告させ、`.claude/skills/episode/SKILL.md` の確定前に指定表記と未解消の `【要確認】` を機械的に照合する。
+- 根拠と不足 — `codex/roles/rv-style.md:2–6` と `docs/workflow.md:46–49` は文体規約、AIらしい表現、本人の指摘を反映する手順を持つ。`.claude/skills/episode/SKILL.md:13–14,23–26` はG3から直接改稿・確定工程へ移るが、`scripts/codex.sh:93–95` のG3には `rv-style` がいない。機械確認も「機械で拾える禁止表記」の実行方法・異常終了時の扱いが未定義で、最も離脱に響く冒頭で反復表現や文体違反を見逃し得る。
+- 修正 — `scripts/codex.sh` のG3に3話の `rv-style` 照合を組み込み、`codex/roles/rv-style.md` に話数付きで検査結果を返す形式を足す。`.claude/skills/episode/SKILL.md` と `docs/workflow.md` で、機械検査の対象と判定を定める。禁止表記が見つかった場合と検査自体に失敗した場合は修正・再検査まで確定を保留し、本人由来の文体ルールも通読時に照合する。
 
 ## 9. 止める仕組み — 3/5
 
-- **根拠・不足**　`docs/gates.md:15–18` は STOP の上書きに理由と本人承認を求め、`codex/roles/rv-chief.md:3` は「STOP が1人でもいれば結果は STOP」と定める。`scripts/codex.sh:51–57` は個別審査の失敗で統合を止めず、成功は Codex の終了コードだけで扱う。`dv-award` だけを失敗させた模擬実行では `rv-chief` が呼ばれ、パネルは終了コード0だった。必須審査の欠落や同一フォルダの前回結果で判断するおそれがある。`docs/rubric.md:21` の「全軸3以上」も、`codex/roles/rv-chief.md:3` の平均点だけでは確認できない。
-- **修正**　`scripts/codex.sh` は審査一式を実行単位で識別し、必須役の失敗・出力欠落時は統合せず、今回の成果物一覧を渡す。`codex/roles/rv-chief.md` と `docs/gates.md` に欠測時の判定保留、審査員の点を作品の各軸へ対応させる方法、最低点の明示、STOP 後の条件照合と承認の記録を加える。
+- 根拠と不足 — `docs/gates.md:15–19` の「STOP は、編集長が単独で覆せない」は明確。一方、`docs/rubric.md:21–29` の関門別採点に対し、各役の出力に軸番号や重複採点の集約規則がなく、`codex/roles/rv-chief.md:3` は反対役と審査員がいる時だけ関門判定を行う。各審査員の「離れる」「通さない」等とSTOPの対応も未定義。`scripts/codex.sh:62–69` は並列実行の終了状態を使わず、非空ファイルだけを照合するので、役が途中で失敗して部分出力を残しても統合に進める。
+- 修正 — `docs/gates.md` と `docs/rubric.md` で関門ごとの必須判定・軸の担当・同一軸の集約・原判定からGO／条件付き／STOP／保留への対応を一意にする。各審査役と `codex/roles/rv-chief.md` に軸番号、根拠、欠測、判定を出させる。組織レビューの統合にも `org-judge` の判定を載せる。`scripts/codex.sh` は並列処理の非ゼロ終了と必須出力欠落のどちらでも統合を止め、`.claude/skills/kikaku/SKILL.md` と `.claude/skills/episode/SKILL.md` は現在の成果物に対する通過記録がある場合だけ次段へ進むようそろえる。
 
 ## 10. 改善ループ — 3/5
 
-- **根拠・不足**　`codex/roles/mk-analytics.md:3–6` は離脱を診断し、1週間の測定指標と改善基準を事前に決める。`CLAUDE.md:51` の「どれを直すか決める」以降、変更を実施して同じ条件で再測定する手順は `docs/workflow.md` にない。レビュアーについても `docs/codex.md:27–28` は指摘数・採用数で交代を判断するが、`.claude/skills/episode/SKILL.md:15` の `decision.md` は採用した指摘中心で、`codex/roles/archivist.md:4` が集計する全指摘数の取得元が定まらない。
-- **修正**　`docs/workflow.md` に診断 → 修正担当・対象版・変更前の指標を記録 → 1週間後に再測定 → 採否判断の手順を入れる。`codex/roles/rv-chief.md` に指摘と指摘元の一覧を、`codex/roles/archivist.md` にその一覧と `decision.md` を照合する集計手順を置く。`docs/codex.md` の章末判断には指摘が実際の改善につながった事例も使う。
+- 根拠と不足 — `codex/roles/mk-analytics.md:3–7` は数字をもとに直す箇所を選び、1週間後に同じ指標で確認する。`docs/codex.md:30–34` は再発の記録とレビュアーの入れ替えを求めるが、`scripts/codex.sh:69` の統合入力と `codex/roles/rv-chief.md:2–10` に過去の判断・変更記録との照合がない。計測担当と結果を受けた次の判断も定まらず、読者の反応が改善したか追えないまま、採用数の多い指摘ばかり残り得る。
+- 修正 — `docs/workflow.md` と `codex/roles/mk-analytics.md` に、公開後の計測担当・比較期間・母数・事前に決めた改善基準と、計測後の継続／再修正の記録を定める。`scripts/codex.sh` から統合役に照合対象の旧 `decision.md` または変更記録のパスを渡し、`codex/roles/rv-chief.md` に再発の記載条件を加える。`docs/codex.md` の役の見直しには、採用数とともに重大な見落としの防止、他役との重複、効果確認済みの指摘を使う。
 
 ## 11. 書籍化・コミカライズ適性 — 4/5
 
-- **根拠・不足**　`.claude/agents/series-architect.md:19–22` は約10万字の巻の山場と表紙、`.claude/agents/plotter.md:16` は「1ページ使える場面」を設計する。`codex/roles/media-mix.md:3–4` と `codex/roles/rv-comic.md:3–6` は巻・漫画1話の区切りや画面の見やすさを検討する。`docs/workflow.md:39` は章末で評価するが、巻の区切りや漫画のページ配分の指摘を誰がどこに反映したら完了かが定まらない。
-- **修正**　`.claude/agents/series-architect.md` の巻構成に概算字数・巻末で決着する出来事・続刊への引きを記録させる。`codex/roles/media-mix.md` に見せ場1つのページ配分と必要な場面の整理を求め、`docs/workflow.md` に章末での採否と `plot/series.md`・対象プロットへの反映先を記録する段を置く。
+- 根拠と不足 — `.claude/agents/series-architect.md:19–22` は1巻の山場と表紙になる一枚を設計し、`codex/roles/rv-comic.md:3–6` と `codex/roles/media-mix.md:3–6` は見開き・約30ページの区切り・持ち込み資料を扱う。`docs/gates.md:13` のG6は編集者の判定・規約・本人承認を求めるが、`scripts/codex.sh:96–97` の入力には章ごとの媒体展開評価や画像資料がなく、提出資料の成果物と合格条件も明記されていない。打診先が実際に読む巻の区切りや漫画の見せ場が未検証のまま承認され得る。
+- 修正 — `docs/workflow.md` にG6の持ち込み資料作成と照合の段を設け、`codex/roles/media-mix.md` に巻の区切り・完結までのあらすじ・キャラ資料・漫画初回の場面配分の出力先を指定する。`scripts/codex.sh` の `review offer` に作成した資料と章ごとの評価、見た目の正本を渡し、`docs/gates.md` で資料の充足と判定を通過条件に含める。
 
-## 12. 実行可能性 — 3/5
+## 12. 実行可能性と本人の関与 — 3/5
 
-- **根拠・不足**　`CLAUDE.md:33–39` は呼び出し回数とモデルを絞り、`.claude/skills/kikaku/SKILL.md:11–15` は本人の文体確認・企画選択・承認を組み込む。`scripts/codex.sh:4,30–38` の `run` は「役割 → 出力先 → 対象」だが、`docs/codex.md:17` と `.claude/skills/episode/SKILL.md:18` の `run archivist HANDOFF.md ...` は `HANDOFF.md` を出力先へ割り当て、更新対象と実行結果の置き場が重なる。`docs/workflow.md:37` の通し読みは5人とある一方、`scripts/codex.sh:74` は8役を起動する。`docs/gates.md:11` の G4 はストックと本人承認を必須にするが、`docs/workflow.md:35–39` では公開前に条件を確認する段がない。
-- **修正**　`docs/codex.md` と `.claude/skills/episode/SKILL.md` の例を、`review/<NNN>/archivist.md` を出力先にして `HANDOFF.md`・確定稿・プロット・判断記録を対象に渡す形へ統一する。`codex/roles/archivist.md` に更新先と結果報告先を明記する。`docs/workflow.md` に G4 の確認（`media/package.md` の予定ストックと確定稿の本数、G3 の通過記録、本人承認）を置く。同ファイルのパネル人数を実装と合わせ、章末に呼び出し数・作業時間と採用した指摘を照合する。
+- 根拠と不足 — `CLAUDE.md:12,33–39` と両スキルは本人が作品の核・第1話・章の山場を決めて記録する仕組みと呼び出しの上限を持つ。ただし `docs/codex.md:21` の実行例にある `run archivist HANDOFF.md …` は、`scripts/codex.sh:43` に従うと引き継ぎ台帳を起動前に削除する。`codex/roles/archivist.md:5–6` では台帳は更新対象。`scripts/codex.sh:14–18,23,36–37,55–61` の「実行せずに表示だけ」も、ログ用・出力用ディレクトリを作り、既存レビューを退避する。少ないやり直しで回す前提が崩れ、承認に必要な現在地や前回判断を見失い得る。
+- 修正 — `docs/codex.md` の起動例を `.claude/skills/episode/SKILL.md:27` と同じ報告先に改め、`scripts/codex.sh` では試行表示をファイル操作より先に分岐させる。単独実行の既存出力は正常終了と新規出力を確認できるまで保持する。`.claude/skills/kikaku/SKILL.md`・`.claude/skills/episode/SKILL.md` では、本人が決めた原文の記録と適用先を承認時に確認する。`docs/codex.md` に、実行時間・再実行回数・有効な指摘を章末の役割見直しに使う手順を加える。

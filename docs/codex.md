@@ -18,7 +18,7 @@ scripts/codex.sh review package            # G2 タイトル・あらすじ・�
 scripts/codex.sh review opening 001 003    # G3 第1〜3話（7人）
 scripts/codex.sh review offer              # G6 打診前（6人）
 scripts/codex.sh review org                # 組織の採点
-scripts/codex.sh run archivist HANDOFF.md manuscript/final/004.md plot/episodes/004.md
+scripts/codex.sh run archivist review/004/archivist.md HANDOFF.md manuscript/final/004.md plot/episodes/004.md review/004/decision.md
 ```
 
 - 役割の中身は `codex/roles/<役割>.md`。**依頼書を毎回書かなくてよい**（Claude のトークンを使わない）。特別な依頼の時だけ `codex/briefs/` に書いて `run` の対象に入れる。
@@ -31,7 +31,8 @@ scripts/codex.sh run archivist HANDOFF.md manuscript/final/004.md plot/episodes/
 1. `rv-chief` は毎回 `rule-proposals.md`（今後も起きそうな型を `rules/style.md` に足す案）を書く。編集長が採否を決め、採用したものを `rules/style.md` に入れる。
 2. 編集長は `decision.md` の各項目に指摘元のレビュアー名を書く。`archivist` がレビュアーごとの「指摘数・採用数」を `review/reviewer-stats.md` に記録する。
 2b. 重要な修正は `media/metrics/changes.md` に「対象箇所・狙った反応・変更前の指標」を残し、1週間後に同じ指標で効果を確かめる。解消されなかった指摘は次の回で `rv-chief` が「再発」と書く。
-3. 章の終わりに `review/reviewer-stats.md` を見て、採用の少ないレビュアーは役割ファイルを直すか外し、足りない観点があればレビュアーを足す（`codex/roles/` に1ファイル追加し、`scripts/codex.sh` のパネルに名前を足す）。
+3. 章の終わりに `review/reviewer-stats.md` を見る。**採用数だけで外さない**: 固有の指摘（他に無い指摘）・同じ指摘の重複・解消後の効果・所要時間で比べ、必須役（反対役・審査員・`rv-chief`）は維持し、通常回で重複の多い役を見直す。足りない観点があればレビュアーを足す。
+4. 章の終わりに代表の1話を選び、**本人（または対象読者）が、レビューを見る前にその話を読んで気になった箇所と離脱しそうな箇所を記録**し、レビュアーの指摘と比べる。レビュアーが拾えていない型は役割ファイルに足す（`codex/roles/` に1ファイル追加し、`scripts/codex.sh` のパネルに名前を足す）。
 
 ## Codex はどうやって資料を見るか
 
