@@ -31,4 +31,4 @@
 
 - DEVIL MATIC ORCHESTRA 本編: p1〜765 読了（全3,000ページ中）。記録は Muse 側の作業ファイルに蓄積中で、章ごとに works/devil-matic-orchestra.md へ整理して push する。
 - テスタメントⅠ: 第1話まで報告を統合済み。継続中。
-- ＜Infinite Dendrogram＞: 通し #1〜#647 読了（全762話、継続中）。記録は `works/infinite-dendrogram.md` に蓄積中。バッチ単位（10話）で読み進め、都度更新する。
+- ＜Infinite Dendrogram＞: 通し #1〜#657 読了（全762話、継続中）。記録は `works/infinite-dendrogram.md` に蓄積中。バッチ単位（10話）で読み進め、都度更新する。
