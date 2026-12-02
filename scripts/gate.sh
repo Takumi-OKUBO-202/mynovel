@@ -16,6 +16,7 @@ fail(){ echo "NG  $d: $*"; exit 1; }
 gate="$(sed -n 1p "$d/summary.md" | sed -n 's/^GATE: *//p')"
 score="$(sed -n 2p "$d/summary.md" | sed -n 's/^SCORE: *//p')"
 [ -n "$gate" ] || fail "summary.md の1行目が GATE: になっていません"
+[ -n "$(sed -n 2p "$d/summary.md" | grep '^SCORE:')" ] || fail "summary.md の2行目が SCORE: になっていません（採点が無ければ SCORE: none）"
 for f in "$d"/*.md; do
   case "$(basename "$f")" in summary.md|decision*.md|rule-proposals.md) continue;; esac
   [ "$f" -nt "$d/summary.md" ] && fail "$(basename "$f") が summary.md より新しい（統合し直す）"
@@ -26,7 +27,7 @@ grep -q "^DECISION: *通過" "$d/decision.md" || fail "decision.md に『DECISIO
 case "$gate" in
   GO) ;;
   CONDITIONAL) grep -q "^CONDITIONS_MET: *yes" "$d/decision.md" || fail "条件付き: decision.md に『CONDITIONS_MET: yes』がありません" ;;
-  STOP) grep -q "^STOP_OVERRIDE: *本人承認" "$d/decision.md" || fail "STOP です。本人承認の記録（STOP_OVERRIDE）がありません" ;;
+  STOP) grep -qE "^STOP_OVERRIDE: *本人承認 *[0-9]{4}-[0-9]{2}-[0-9]{2}" "$d/decision.md" || fail "STOP です。日付つきの本人承認（STOP_OVERRIDE: 本人承認 YYYY-MM-DD）がありません" ;;
   NONE) fail "関門の審査員がいないレビューです（gate.sh は G1〜G3・G5 などの関門用）" ;;
   HOLD|*) fail "判定が $gate です（欠測・保留。再実行してください）" ;;
 esac

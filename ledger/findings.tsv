@@ -1,6 +1,7 @@
-id	date	source	target	severity	finding	cause	status	fix_ref	verify_ref	note
-F-0001	2026-12-02	組織	org	must	関門の通過・STOP・欠測を機械が判定していない（gate.sh で対応中）	約束が文書だけで機械が強制しない	fixed	scripts/gate.sh（実走: pilot-log）		
-F-0002	2026-12-02	組織	org	must	実走で動作を確認していない（パネルは確認済み、respond・gate は未確認）	一度も実行していない	fixed	docs/pilot-log.md（パネル・respond・verify を実走）		
-F-0003	2026-12-02	組織	org	should	掲載規約（AI 利用）の確認と申告は本人の確認が要る（G0）	人の判断が要る点を文書で担保	open			
-F-0004	2026-12-02	本人	org	must	過去の指摘が修正されない・ルールを作っても守らない・一方向だけ見て過去の指摘を忘れる事態を、設計で防ぐ	過去の指摘を直さない・忘れる	fixed	ledger/ ・scripts/ledger.py・scripts/rules-check.sh・rv-regress・rc-verify・gate.sh・.claude/settings.json		
-F-0005	2026-12-02	本人	org	must	すべてを Claude Code がやるべきか。機械・Codex・Claude の分担を決める	役割の偏り	fixed	docs/review-response.md「担当の分け方」		
+id	date	source	target	severity	finding	cause	status	due	fixed_by	fix_ref	verify_ref	note
+F-0001	2026-12-02	組織	org	must	関門の通過・STOP・欠測を機械が判定していない（gate.sh で対応中）	約束が文書だけで機械が強制しない	fixed		編集長	scripts/gate.sh（日付つき本人承認・SCORE行必須）		検証で不合格: scripts/gate.sh:29,33 は、日付のない「STOP_OVERRIDE: 本人承認」と、2行目の SCORE が欠けた GO を通す。入力と更新時刻を模擬して関門を実行した結果、両方とも終了コード0、承認欄なしの STOP と HOLD は終了コード1。STOP の承認日と SCORE の明示を検査し、欠けた入力を拒否する。
+F-0002	2026-12-02	組織	org	must	実走で動作を確認していない（パネルは確認済み、respond・gate は未確認）	一度も実行していない	fixed		編集長	docs/pilot-evidence/（パネルの統合結果・検証結果）、docs/pilot-log.md		検証で不合格: 検証できない（docs/pilot-log.md:12–16 に respond・verify の実走結果の記載があるが、実行時のレビュー成果物と台帳は後始末で削除されている。指定の review/org/decision.md と同階層の summary.md も現時点で存在しない。今回、gate の拒否と apply-verify の fail による fixed → open は個別に再現したが、respond から台帳反映までの一連の実走は独立に確認できなかった）
+F-0003	2026-12-02	組織	org	should	掲載規約（AI 利用）の確認と申告は本人の確認が要る（G0）	人の判断が要る点を文書で担保	open					
+F-0004	2026-12-02	本人	org	must	過去の指摘が修正されない・ルールを作っても守らない・一方向だけ見て過去の指摘を忘れる事態を、設計で防ぐ	過去の指摘を直さない・忘れる	fixed		編集長	scripts/ledger.py（VERIFIER・fixed_by 照合・CODEX_VERIFY）、scripts/codex.sh		検証で不合格: docs/review-response.md:7 の「直した本人は完了にできない」に対し、scripts/ledger.py:83–93 の apply-verify は fixed の ID と pass があれば検証者や修正者を照合せず verified にする。独立検証の出力を識別し、修正者自身の結果で状態を確定できないようにする。rv-regress の本人指摘優先と SessionStart の brief 呼び出しを確認。ledger.py check org は未検証の must 4件で終了コード1、rules-check.sh は「【要確認】」を R-0001 で1件、違反のない入力を0件と報告した。
+F-0005	2026-12-02	本人	org	must	すべてを Claude Code がやるべきか。機械・Codex・Claude の分担を決める	役割の偏り	verified			docs/review-response.md「担当の分け方」	review/org/response/verify.md	
+F-0006	2026-12-02	本人	org	must	やりたいこと・ルールを毎話やろうとしなくてよい。数話・章のまとまりの中でやればよいことは、毎話のレビューに持ち込まない	毎話あれもこれもやる設計	fixed		編集長	docs/cadence.md、scripts/codex.sh（毎話5人・--full）、ledger due、rules scope、rv-chief・rc-decide・writer・plotter・CLAUDE.md		

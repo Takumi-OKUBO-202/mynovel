@@ -1,0 +1,4 @@
+VERIFY: F-0001 | fail | scripts/gate.sh:29,33 は、日付のない「STOP_OVERRIDE: 本人承認」と、2行目の SCORE が欠けた GO を通す。入力と更新時刻を模擬して関門を実行した結果、両方とも終了コード0、承認欄なしの STOP と HOLD は終了コード1。STOP の承認日と SCORE の明示を検査し、欠けた入力を拒否する。
+VERIFY: F-0002 | fail | 検証できない（docs/pilot-log.md:12–16 に respond・verify の実走結果の記載があるが、実行時のレビュー成果物と台帳は後始末で削除されている。指定の review/org/decision.md と同階層の summary.md も現時点で存在しない。今回、gate の拒否と apply-verify の fail による fixed → open は個別に再現したが、respond から台帳反映までの一連の実走は独立に確認できなかった）
+VERIFY: F-0004 | fail | docs/review-response.md:7 の「直した本人は完了にできない」に対し、scripts/ledger.py:83–93 の apply-verify は fixed の ID と pass があれば検証者や修正者を照合せず verified にする。独立検証の出力を識別し、修正者自身の結果で状態を確定できないようにする。rv-regress の本人指摘優先と SessionStart の brief 呼び出しを確認。ledger.py check org は未検証の must 4件で終了コード1、rules-check.sh は「【要確認】」を R-0001 で1件、違反のない入力を0件と報告した。
+VERIFY: F-0005 | pass | docs/review-response.md:32–38 の「担当の分け方」で、台帳・機械検査・関門はスクリプト、分析・修正の検証・再発照合は Codex、創作・最終確認・本人との対話は Claude Code、公開や作品の核に関する判断は本人と明記。手順表の担当・出力とも一致する。

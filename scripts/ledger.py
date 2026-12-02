@@ -3,18 +3,19 @@
   ledger.py add --source 本人|レビュー|組織|検査 --target <対象> --severity must|should|info --finding "…" [--cause 型]
   ledger.py import review/<対象>/decision.md      decision.md の FINDING: 行を台帳に登録
   ledger.py open [--target T]                      未解決（open / fixed=未検証）と保留を表示
-  ledger.py fixed <ID> <修正した場所>               状態を fixed に（まだ完了ではない）
+  ledger.py fixed <ID> <修正した場所> --by <直した人>   状態を fixed に（まだ完了ではない）
   ledger.py apply-verify <verify.md>               別の人（rc-verify）の検証結果を反映。pass のみ verified
   ledger.py check <対象>                            対象に未解決の must があれば終了コード1（関門で使う）
   ledger.py recur                                   同じ原因の型が2回以上で、規約（rules/checks.tsv か rules/style.md）に無いもの
   ledger.py brief                                   セッション開始時の表示
 状態: open → fixed → verified。見送り=wontfix（理由必須）、保留=deferred（きっかけ必須）。
-verified にできるのは apply-verify だけ（直した本人は完了にできない）。
+verified にできるのは apply-verify だけ。検証結果のファイルに `VERIFIER: <役>` があり、直した人（fixed_by）と別で、codex.sh verify 経由（CODEX_VERIFY=1）の時だけ受け付ける。
+期限（due）: この話（既定）／章末／巻末。章末の指摘は、その章の関門（arc_*）で初めて検査する。毎話に持ち込まない。
 """
 import sys, os, re, csv, argparse, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F = os.path.join(ROOT, "ledger", "findings.tsv")
-COLS = ["id","date","source","target","severity","finding","cause","status","fix_ref","verify_ref","note"]
+COLS = ["id","date","source","target","severity","finding","cause","status","due","fixed_by","fix_ref","verify_ref","note"]
 
 def load():
     if not os.path.exists(F): return []
@@ -55,10 +56,11 @@ def main():
             if not m: continue
             parts = [x.strip() for x in m.group(1).split("|")]
             if len(parts) < 4: print("形式エラー（severity|指摘|原因の型|直す/見送り:理由/保留:きっかけ）:", line.strip()); return 1
-            sev, text, cause, act = parts[:4]
+            sev, text, cause, act = parts[:4]; due = parts[4] if len(parts) > 4 and parts[4] else "この話"
+            if due not in ("この話", "章末", "巻末"): print("期限は この話／章末／巻末:", line.strip()); return 1
             if sev not in ("must", "should", "info"): print("severity は must/should/info:", line.strip()); return 1
             if any(x["target"] == target and x["finding"] == clean(text) for x in rows): continue
-            r = {c: "" for c in COLS}; r.update(id=nid(rows), date=datetime.date.today().isoformat(), source="レビュー", target=target, severity=sev, finding=clean(text), cause=clean(cause))
+            r = {c: "" for c in COLS}; r.update(id=nid(rows), date=datetime.date.today().isoformat(), source="レビュー", target=target, severity=sev, finding=clean(text), cause=clean(cause), due=due)
             if act.startswith("直す"): r["status"] = "open"
             elif act.startswith("見送り"):
                 if ":" not in act and "：" not in act: print("見送りは理由が必要（見送り:理由）:", line.strip()); return 1
@@ -77,22 +79,35 @@ def main():
         if d: print(f"保留 {len(d)} 件"); show(d)
         return 0
     if cmd == "fixed":
+        by = rest[rest.index("--by") + 1] if "--by" in rest else "unknown"
         for r in rows:
-            if r["id"] == rest[0]: r["status"] = "fixed"; r["fix_ref"] = clean(rest[1]) if len(rest) > 1 else ""; save(rows); print("fixed（未検証）", r["id"]); return 0
+            if r["id"] == rest[0]: r["status"] = "fixed"; r["fix_ref"] = clean(rest[1]) if len(rest) > 1 and rest[1] != "--by" else ""; r["fixed_by"] = clean(by); save(rows); print("fixed（未検証）", r["id"], "by", by); return 0
         print("ID なし"); return 1
     if cmd == "apply-verify":
         n = ok = 0
-        for line in open(rest[0], encoding="utf-8"):
+        if os.environ.get("CODEX_VERIFY") != "1": print("NG apply-verify は scripts/codex.sh verify 経由でだけ実行できます"); return 1
+        txt = open(rest[0], encoding="utf-8").read()
+        mv = re.search(r"^VERIFIER:\s*(\S+)", txt, re.M)
+        if not mv: print("NG 検証結果に『VERIFIER: <役>』がありません"); return 1
+        verifier = mv.group(1)
+        for line in txt.splitlines():
             m = re.match(r"^VERIFY:\s*(F-\d+)\s*\|\s*(pass|fail)\s*\|\s*(.*)$", line.strip())
             if not m: continue
             for r in rows:
                 if r["id"] == m.group(1) and r["status"] in ("fixed", "open"):
                     n += 1
+                    if m.group(2) == "pass" and r["fixed_by"] and r["fixed_by"] == verifier:
+                        print(f'NG {r["id"]}: 直した人と検証した人が同じです（{verifier}）'); continue
                     if m.group(2) == "pass" and r["status"] == "fixed": r["status"] = "verified"; r["verify_ref"] = rest[0]; ok += 1
                     elif m.group(2) == "fail": r["status"] = "open"; r["note"] = clean("検証で不合格: " + m.group(3))
         save(rows); print(f"検証 {n} 件（verified {ok} 件）"); return 0
     if cmd == "check":
-        bad = [r for r in rows if r["target"] == rest[0] and r["severity"] == "must" and is_unresolved(r)]
+        t = rest[0]; mr = re.match(r"^(?:arc|opening)_(\d+)-(\d+)$", t)
+        def in_scope(r):
+            if r["target"] == t: return r.get("due", "") in ("", "この話") or mr is not None
+            if mr and re.match(r"^\d+$", r["target"]) and int(mr.group(1)) <= int(r["target"]) <= int(mr.group(2)): return r.get("due", "") in ("この話", "", "章末")
+            return False
+        bad = [r for r in rows if in_scope(r) and r["severity"] == "must" and is_unresolved(r)]
         if bad: print(f"NG 未解決の must が {len(bad)} 件（{rest[0]}）"); show(bad); return 1
         print(f"OK 未解決の must なし（{rest[0]}）"); return 0
     if cmd == "recur":

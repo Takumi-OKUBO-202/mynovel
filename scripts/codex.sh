@@ -2,7 +2,7 @@
 # Codex に役割を渡して実行する（codex exec を直接使う。並列実行できる）。
 #
 #   scripts/codex.sh run <役割> <出力先> <対象...>
-#   scripts/codex.sh review episode <NNN>           初稿を9人で読み、rv-chief が統合
+#   scripts/codex.sh review episode <NNN> [--full]  毎話は軽く5人。--full で9人（第1話・章の山場）。docs/cadence.md
 #   scripts/codex.sh review plot <NNN>              書く前のプロットを4人で読み、統合
 #   scripts/codex.sh review arc <NNN> <NNN>         G5 章の終わり: 確定稿の通し読み＋プロットと全体構成（8人）、統合
 #   scripts/codex.sh review pitch                   G1 企画: 企画書と全体構成（9人。反対役・審査員を含む）、統合
@@ -102,8 +102,10 @@ case "$cmd" in
     case "$kind" in
       episode)
         n="$1"; f="manuscript/draft/$n.md"; [ -f "$f" ] || { echo "初稿がありません: $f"; exit 1; }
-        PRE_CMD="scripts/rules-check.sh $f > review/$n/rules-check.md"
-        panel "review/$n" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic rv-regress" "$f" "plot/episodes/$n.md review/$n/rules-check.md" ;;
+        roles="rv-editor rv-ranker rv-continuity rv-style rv-regress"   # 毎話は軽く（docs/cadence.md）
+        [ "${2:-}" = "--full" ] && roles="rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic rv-regress"
+        PRE_CMD="scripts/rules-check.sh --scope episode $f > review/$n/rules-check.md"
+        panel "review/$n" "$roles" "$f" "plot/episodes/$n.md review/$n/rules-check.md" ;;
       plot)
         n="$1"; f="plot/episodes/$n.md"; [ -f "$f" ] || { echo "プロットがありません: $f"; exit 1; }
         panel "review/$n/plot" "rv-editor rv-ranker rv-continuity rv-comic" "$f" "plot/series.md" ;;
@@ -111,7 +113,8 @@ case "$cmd" in
         a="$1"; b="$2"
         texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/final/$i.md"; done | tr '\n' ' ')
         extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
-        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer dv-story jd-editor jd-ranking rv-regress" "$texts" "$extras plot/series.md" ;;
+        PRE_CMD="scripts/rules-check.sh --scope arc $texts > review/arc_${a}-${b}/rules-check.md"
+        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-emotion rv-comic rv-continuity rv-style dv-story jd-editor jd-ranking rv-regress" "$texts" "$extras plot/series.md review/arc_${a}-${b}/rules-check.md" ;;
       pitch)
         panel "review/pitch" "rv-editor rv-ranker rv-buyer rv-comic media-mix dv-premise jd-editor jd-ranking mk-platform" "concept/pitch.md" "plot/series.md concept/market.md concept/platform.md" ;;
       package)
@@ -120,7 +123,7 @@ case "$cmd" in
         a="$1"; b="$2"
         texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/draft/$i.md"; done | tr '\n' ' ')
         extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
-        PRE_CMD="scripts/rules-check.sh $texts > review/opening_${a}-${b}/rules-check.md"
+        PRE_CMD="scripts/rules-check.sh --scope arc $texts > review/opening_${a}-${b}/rules-check.md"
         panel "review/opening_${a}-${b}" "jd-screener jd-editor jd-ranking dv-story rv-ranker rv-character rv-newcomer rv-style rv-regress" "$texts" "media/package.md $extras plot/series.md rules/style.md review/opening_${a}-${b}/rules-check.md" ;;
       offer)
         panel "review/offer" "jd-editor jd-ranking jd-screener dv-premise media-mix mk-platform" "manuscript/final/" "media/package.md concept/pitch.md concept/platform.md media/production-log.md media/author-notes.md plot/series.md art/characters.md media/arcs/ media/submission/" ;;
@@ -142,6 +145,6 @@ case "$cmd" in
   verify)
     d="${1:?レビューのフォルダを指定}"; shift
     run_one rc-verify "$d/response/verify.md" "$d/decision.md ledger/findings.tsv $*" || exit 1
-    python3 scripts/ledger.py apply-verify "$d/response/verify.md" ;;
+    CODEX_VERIFY=1 python3 scripts/ledger.py apply-verify "$d/response/verify.md" ;;
   *) sed -n '2,28p' "$0"; exit 1 ;;
 esac
