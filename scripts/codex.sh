@@ -10,6 +10,7 @@
 #   scripts/codex.sh review opening <NNN> <NNN>     G3 冒頭: 第1〜3話の確定前（8人。審査員・反対役・文体）、統合
 #   scripts/codex.sh review offer                   G6 書籍化・コミカライズの打診前（6人）、統合
 #   scripts/codex.sh review org                     組織の採点（org-judge・dv-org）、統合
+#   scripts/codex.sh consult <consult/…md>          決める前の相談。相談者(counsel)が、正しいか・他にないか・もっと良い方法・例外を返す（<ファイル>.counsel.md）
 #   scripts/codex.sh respond <レビューのフォルダ>   レビューへの対応: 原因→対策→対策への反対→決定の下書き（docs/review-response.md）
 #   scripts/codex.sh verify <レビューのフォルダ> <修正したファイル...>   修正を、直した人とは別の役が検証し、台帳に反映
 #
@@ -132,6 +133,9 @@ case "$cmd" in
         panel "review/org" "org-judge dv-org" "CLAUDE.md AGENTS.md docs/ codex/roles/ .claude/ scripts/codex.sh" "" ;;
       *) echo "review の種類: episode|plot|arc|pitch|package|opening|offer|org"; exit 1 ;;
     esac ;;
+  consult)
+    f="${1:?相談ファイルを指定（consult/…md）}"; [ -s "$f" ] || { echo "相談ファイルがありません: $f" >&2; exit 1; }
+    run_one counsel "${f%.md}.counsel.md" "$f" ;;
   respond)
     d="${1:?レビューのフォルダを指定}"; r="$d/response"
     [ -s "$d/summary.md" ] || { echo "summary.md がありません: $d" >&2; exit 1; }

@@ -21,7 +21,7 @@
 | 対策案 | `rc-remedy`（Codex）。A 修正／B 再発防止（検査を付ける）／C 設計変更 | `response/remedy.md` |
 | 対策への反対 | `rc-critic`（Codex）。守られるか・再発の繰り返しでないか・新しい隙間 | `response/critic.md`（`CRITIC:` 行） |
 | 決定の下書き | `rc-decide`（Codex） | `response/decision.draft.md`（`FINDING:` 行） |
-| 決定 | 編集長（Claude）が確認し、**目的・規約・本人の創作に関わる点は本人が決める** | `decision.md`（`DECISION: 通過` など） |
+| 決定 | **決める前に相談者（`counsel`、Codex）に聞く**（`docs/consult.md`）。編集長（Claude）が確認し、**目的・規約・本人の創作に関わる点は本人が決める** | `decision.md`（`DECISION: 通過` など） |
 | 登録 | スクリプト `ledger.py import` | 台帳 |
 | 修正 | 作品: `writer`（Claude）／機械修正: `fixer`（Codex）／組織: 編集長 | 修正と `ledger.py fixed <ID> <場所>` |
 | 検証 | `rc-verify`（Codex。直した人とは別）。**指摘ごとの完了条件だけで合否を判定**し、条件外の弱点は新しい指摘として台帳に入れる（不合格にしない） | `response/verify.md` → `ledger.py apply-verify` |
