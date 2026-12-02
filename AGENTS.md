@@ -12,6 +12,7 @@
 - 画像: `art-director`・`artist`・`art-checker`
 
 ## 守ること
+0. **その話・章の目的が基準。** 対応するプロット（`plot/episodes/`・`plot/arcs/`）の「目的と観点」に照らして見る。役割ファイルの観点は、その話・章に当てはまるものだけ使い、意図的な設計を欠点にしない。
 1. **書いてよいのは出力先（と役割ファイルが明示したファイル）だけ。** `CLAUDE.md`・`AGENTS.md`・`codex/roles/`・`rules/`・`plot/`・`concept/pitch.md` は読むだけ。本文 `manuscript/` を書き換えてよいのは `fixer` だけ。
 2. **読者の役割（rv-ranker・rv-character・rv-newcomer・rv-buyer）は、対象の本文以外を読まない。** 設定を知らない初見の読者として読むことに価値がある。
 3. 他の役割の考えに引きずられない。レビュアーは、同じフォルダにある他のレビュアーのファイルを読まない（`rv-chief` だけが読む）。

@@ -18,7 +18,7 @@ description: 連載の1話を、プロット→Codexのプロットレビュー�
 2. `plot/episodes/<NNN>.md` が無ければ plotter に作らせる。**章の山場の話は、先に本人に選択と台詞を決めてもらい `media/author-notes.md` に記録する。**
 3. `scripts/codex.sh review plot <NNN>` → summary だけを読み、「必ず直す」・STOP があれば plotter に1回直させる。
 4. writer に初稿を書かせる（パスを渡す。本文を貼らない）。
-5. `scripts/codex.sh review episode <NNN>`（既定は暫定の5人。第1話などは `--full`。`docs/cadence.md`）。指摘の期限（この話／章の中）は編集長が決め、迷う時は本人に聞く。
+5. `scripts/codex.sh review episode <NNN>`（**その話のプロットの「目的と観点」に合わせて役を選ぶ** `--roles "…"`。指定しなければ暫定の既定5人。`docs/cadence.md`）。指摘の期限（この話／章の中）は編集長が決め、迷う時は本人に聞く。
 
 ## 確定まで
 6. **`summary.md` と `rule-proposals.md` だけを読み**、`review/<NNN>/decision.md` を書く。`scripts/codex.sh respond review/<フォルダ>` で `response/decision.draft.md`（`FINDING:` 行）を作らせ、確認して `decision.md` にし（末尾に `DECISION: 通過` か `保留`、条件付きなら `CONDITIONS_MET: yes`）、`python3 scripts/ledger.py import review/<フォルダ>/decision.md` で台帳に登録する。**同じ原因の型が2回目なら個別に直さず、`rules/checks.tsv` に検査を足して規約化する**（`ledger.py recur`）。STOP は `docs/gates.md` に従う。採用したルール案は `rules/style.md` に入れる。重要な修正は `media/metrics/changes.md` に記録する。
