@@ -6,6 +6,7 @@
 
 ## 役割の一覧（`codex/roles/`）
 - レビュアー: `rv-editor`（担当編集）・`rv-ranker`（ランキング常連）・`rv-character`（キャラ好き）・`rv-newcomer`（ジャンル初心者）・`rv-buyer`（書籍購入者）・`rv-continuity`（設定照合）・`rv-style`（規約・AIっぽさ・誤字）・`rv-emotion`（感情と体の描写）・`rv-comic`（コミカライズ担当）・`rv-chief`（統合）
+- 指摘への対応: `rc-cause`（原因）・`rc-remedy`（対策案）・`rc-critic`（対策への反対）・`rc-decide`（決定の下書き）・`rc-verify`（修正の検証。直した人とは別）／`rv-regress`（過去の指摘の再発照合）
 - 反対役: `dv-premise`・`dv-story`・`dv-org`／審査員: `jd-screener`・`jd-editor`・`jd-ranking`／マーケ・規約: `mk-package`・`mk-platform`・`mk-analytics`／組織の採点: `org-judge`
 - 制作の補助: `ideas`・`market-auditor`・`media-mix`・`archivist`・`copywriter`・`fixer`
 - 画像: `art-director`・`artist`・`art-checker`

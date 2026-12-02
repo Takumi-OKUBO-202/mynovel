@@ -61,6 +61,8 @@ G0 掲載規約／G1 企画／G2 パッケージ／G3 冒頭／G4 公開前／G5
 | `bible/` | 世界観・キャラ（1人1ファイル）・用語・時系列・伏線。**整合性はすべてここを正とする** |
 | `plot/` | `series.md`（全体と巻構成）、`arcs/`（章）、`episodes/<NNN>.md`（話のプロット） |
 | `manuscript/` | `draft/<NNN>.md`（初稿・改稿中）、`final/<NNN>.md`（確定稿） |
+| `ledger/findings.tsv` | **指摘の台帳（唯一の記録）**。`scripts/ledger.py` で管理 |
+| `rules/checks.tsv` | 規約の機械検査（正規表現）。`scripts/rules-check.sh` が実行 |
 | `review/<NNN>/` | Codex レビュアーの指摘・`summary.md`・編集長の `decision.md`。`review/reviewer-stats.md` はレビュアーの成績 |
 | `codex/roles/` | Codex の役割ファイル。`codex/briefs/` は特別な依頼の時だけ |
 | `rules/` | 文体と書き方の規約（`style.md`）。Muse の文体調査の監査後に作る |
@@ -70,7 +72,8 @@ G0 掲載規約／G1 企画／G2 パッケージ／G3 冒頭／G4 公開前／G5
 | `HANDOFF.md` | 今どこにいて、次に何をやるか。セッションの最初に読み、最後に更新する |
 
 ## 原則
-- **レビューの改善は、症状ではなく原因で直す。** 指摘は原因の型にまとめ、同じ型が2回出たら規約化・機械化する。1回の改善は原因3つまで。直したら動かして確かめる。進め方は `docs/review-response.md`、組織の指摘の台帳は `docs/org-findings.md`、いまの段階は `docs/stage.md`。
+- **指摘は忘れない・直したことにしない。** 本人の指摘は、受けたその場で `python3 scripts/ledger.py add --source 本人 ...` で台帳に入れる（直す前に）。セッションの開始時は未解決の指摘が自動で表示される（`.claude/settings.json`）。完了にできるのは、別の役（`rc-verify`）が確かめた時だけ。ルールには必ず機械検査（`rules/checks.tsv`）を付ける。手順と担当の分け方は `docs/review-response.md`、いまの段階は `docs/stage.md`。
+- **すべてを Claude Code がやらない。** 決まりきった作業はスクリプト、読む・照合する・検証するのは Codex、Claude は創作と最終確認だけ。
 
 - **最終的な出力は日本語。** 本人への報告・提案も日本語。
 - **読者の「次が読みたい」を最優先にする。** 各話に引きを置き、主人公が自分で選んで動く場面を毎話作る。

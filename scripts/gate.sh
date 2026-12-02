@@ -6,7 +6,8 @@
 #   2. summary.md が、同じフォルダの全レビュー（.md）より新しい（古い統合を使わない）
 #   3. <フォルダ>/decision.md があり、`DECISION: 通過` を含み、summary.md より新しい
 #   4. GATE: CONDITIONAL の時は、decision.md に `CONDITIONS_MET: yes` がある
-#   5. SCORE があれば min>=3 かつ avg>=4.0（採点なしは SCORE: none）
+#   5. 台帳（ledger/findings.tsv）に、この対象の未解決（open／fixed=未検証）の must が無い
+#   6. SCORE があれば min>=3 かつ avg>=4.0（採点なしは SCORE: none）
 # STOP を進める時は decision.md に `STOP_OVERRIDE: 本人承認 <日付>` を書く（編集長が単独で書いてはいけない）。
 set -uo pipefail
 d="${1:?レビューのフォルダを指定}"
@@ -33,4 +34,5 @@ if [ -n "$score" ] && [ "$score" != "none" ]; then
   avg="$(sed -n 's/.*avg=\([0-9.]*\).*/\1/p' <<<"$score")"; min="$(sed -n 's/.*min=\([0-9.]*\).*/\1/p' <<<"$score")"
   awk -v a="$avg" -v m="$min" 'BEGIN{exit !(a>=4.0 && m>=3)}' || fail "採点が通過基準（平均4.0以上・最低3以上）に届いていません: $score"
 fi
+python3 "$(dirname "$0")/ledger.py" check "$(basename "$d")" >/dev/null || fail "台帳に未解決（未検証を含む）の must があります: scripts/ledger.py open --target $(basename "$d")"
 echo "OK  $d: GATE=$gate ${score:+SCORE=$score}"

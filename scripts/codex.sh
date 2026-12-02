@@ -10,7 +10,8 @@
 #   scripts/codex.sh review opening <NNN> <NNN>     G3 冒頭: 第1〜3話の確定前（8人。審査員・反対役・文体）、統合
 #   scripts/codex.sh review offer                   G6 書籍化・コミカライズの打診前（6人）、統合
 #   scripts/codex.sh review org                     組織の採点（org-judge・dv-org）、統合
-#   scripts/codex.sh respond <レビューのフォルダ>   レビューへの対応: 原因＋目的の乖離（並行）→対策→対策への反対（docs/review-response.md）
+#   scripts/codex.sh respond <レビューのフォルダ>   レビューへの対応: 原因→対策→対策への反対→決定の下書き（docs/review-response.md）
+#   scripts/codex.sh verify <レビューのフォルダ> <修正したファイル...>   修正を、直した人とは別の役が検証し、台帳に反映
 #
 # 役割の中身は codex/roles/<役割>.md。結果は出力先に書かれ、ログは .codex-logs/。
 # 同時実行数は CODEX_PAR（既定 5）。CODEX_DRY=1 で、ファイルに触れず表示だけ。
@@ -79,6 +80,7 @@ panel() {  # outdir "roles..." "texts" "extras"
     find "$outdir" -maxdepth 1 -name '*.md' ! -name 'decision*.md' -exec mv {} "$old"/ \;
   fi
   [ "${CODEX_DRY:-}" = 1 ] || mkdir -p "$outdir"
+  [ "${CODEX_DRY:-}" = 1 ] || [ -z "${PRE_CMD:-}" ] || eval "$PRE_CMD"
   printf '%s\n' $roles | xargs -P "$PAR" -I{} bash -c 'run_role "$1" "$2" "$3" "$4"' _ {} "$outdir" "$texts" "$extras"
   local rc=$? missing=""
   if [ "${CODEX_DRY:-}" != 1 ]; then
@@ -100,7 +102,8 @@ case "$cmd" in
     case "$kind" in
       episode)
         n="$1"; f="manuscript/draft/$n.md"; [ -f "$f" ] || { echo "初稿がありません: $f"; exit 1; }
-        panel "review/$n" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic" "$f" "plot/episodes/$n.md" ;;
+        PRE_CMD="scripts/rules-check.sh $f > review/$n/rules-check.md"
+        panel "review/$n" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic rv-regress" "$f" "plot/episodes/$n.md review/$n/rules-check.md" ;;
       plot)
         n="$1"; f="plot/episodes/$n.md"; [ -f "$f" ] || { echo "プロットがありません: $f"; exit 1; }
         panel "review/$n/plot" "rv-editor rv-ranker rv-continuity rv-comic" "$f" "plot/series.md" ;;
@@ -108,7 +111,7 @@ case "$cmd" in
         a="$1"; b="$2"
         texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/final/$i.md"; done | tr '\n' ' ')
         extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
-        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer dv-story jd-editor jd-ranking" "$texts" "$extras plot/series.md" ;;
+        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer dv-story jd-editor jd-ranking rv-regress" "$texts" "$extras plot/series.md" ;;
       pitch)
         panel "review/pitch" "rv-editor rv-ranker rv-buyer rv-comic media-mix dv-premise jd-editor jd-ranking mk-platform" "concept/pitch.md" "plot/series.md concept/market.md concept/platform.md" ;;
       package)
@@ -117,7 +120,8 @@ case "$cmd" in
         a="$1"; b="$2"
         texts=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/draft/$i.md"; done | tr '\n' ' ')
         extras=$(for i in $(seq -w "$a" "$b"); do echo "plot/episodes/$i.md"; done | tr '\n' ' ')
-        panel "review/opening_${a}-${b}" "jd-screener jd-editor jd-ranking dv-story rv-ranker rv-character rv-newcomer rv-style" "$texts" "media/package.md $extras plot/series.md rules/style.md" ;;
+        PRE_CMD="scripts/rules-check.sh $texts > review/opening_${a}-${b}/rules-check.md"
+        panel "review/opening_${a}-${b}" "jd-screener jd-editor jd-ranking dv-story rv-ranker rv-character rv-newcomer rv-style rv-regress" "$texts" "media/package.md $extras plot/series.md rules/style.md review/opening_${a}-${b}/rules-check.md" ;;
       offer)
         panel "review/offer" "jd-editor jd-ranking jd-screener dv-premise media-mix mk-platform" "manuscript/final/" "media/package.md concept/pitch.md concept/platform.md media/production-log.md media/author-notes.md plot/series.md art/characters.md media/arcs/ media/submission/" ;;
       org)
@@ -130,13 +134,14 @@ case "$cmd" in
     if [ "${CODEX_DRY:-}" != 1 ] && [ -n "$(find "$r" -maxdepth 1 -name '*.md' -print -quit 2>/dev/null)" ]; then
       old="$r/_old/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$old"; mv "$r"/*.md "$old"/
     fi
-    ctx="$d/summary.md docs/purpose.md docs/stage.md docs/org-findings.md review/lessons.md"
-    run_one rc-cause "$r/cause.md" "$d/summary.md docs/org-findings.md review/lessons.md" & p1=$!
-    run_one rc-purpose "$r/purpose.md" "$d/summary.md docs/purpose.md docs/stage.md" & p2=$!
-    wait $p1; a=$?; wait $p2; b=$?
-    [ $a -eq 0 ] && [ $b -eq 0 ] || { echo "中断: 原因または目的の分析が失敗しました。対策に進みません。" >&2; exit 1; }
-    run_one rc-remedy "$r/remedy.md" "$r/cause.md $r/purpose.md $d/summary.md docs/review-response.md docs/stage.md" || exit 1
-    run_one rc-critic "$r/critic.md" "$r/remedy.md $r/cause.md $r/purpose.md docs/purpose.md docs/review-response.md" || exit 1
-    echo "完了: $r/（critic.md の1行目 CRITIC: を確認し、decision.md を書く）" ;;
+    run_one rc-cause   "$r/cause.md"  "$d/summary.md ledger/findings.tsv docs/stage.md" || exit 1
+    run_one rc-remedy  "$r/remedy.md" "$r/cause.md $d/summary.md docs/review-response.md docs/stage.md" || exit 1
+    run_one rc-critic  "$r/critic.md" "$r/remedy.md $r/cause.md docs/review-response.md" || exit 1
+    run_one rc-decide  "$r/decision.draft.md" "$d/summary.md $r/cause.md $r/remedy.md $r/critic.md ledger/findings.tsv"  || exit 1
+    echo "完了: $r/decision.draft.md を確認して $d/decision.md にする（編集長）。その後 scripts/ledger.py import $d/decision.md" ;;
+  verify)
+    d="${1:?レビューのフォルダを指定}"; shift
+    run_one rc-verify "$d/response/verify.md" "$d/decision.md ledger/findings.tsv $*" || exit 1
+    python3 scripts/ledger.py apply-verify "$d/response/verify.md" ;;
   *) sed -n '2,28p' "$0"; exit 1 ;;
 esac
