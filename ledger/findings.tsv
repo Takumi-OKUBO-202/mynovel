@@ -1,6 +1,6 @@
 id	date	source	target	severity	finding	cause	status	fix_ref	verify_ref	note
-F-0001	2026-12-02	組織	org	must	関門の通過・STOP・欠測を機械が判定していない（gate.sh で対応中）	約束が文書だけで機械が強制しない	open			
-F-0002	2026-12-02	組織	org	must	実走で動作を確認していない（パネルは確認済み、respond・gate は未確認）	一度も実行していない	open			
+F-0001	2026-12-02	組織	org	must	関門の通過・STOP・欠測を機械が判定していない（gate.sh で対応中）	約束が文書だけで機械が強制しない	fixed	scripts/gate.sh（実走: pilot-log）		
+F-0002	2026-12-02	組織	org	must	実走で動作を確認していない（パネルは確認済み、respond・gate は未確認）	一度も実行していない	fixed	docs/pilot-log.md（パネル・respond・verify を実走）		
 F-0003	2026-12-02	組織	org	should	掲載規約（AI 利用）の確認と申告は本人の確認が要る（G0）	人の判断が要る点を文書で担保	open			
-F-0004	2026-12-02	本人	org	must	過去の指摘が修正されない・ルールを作っても守らない・一方向だけ見て過去の指摘を忘れる事態を、設計で防ぐ	過去の指摘を直さない・忘れる	open			
-F-0005	2026-12-02	本人	org	must	すべてを Claude Code がやるべきか。機械・Codex・Claude の分担を決める	役割の偏り	open			
+F-0004	2026-12-02	本人	org	must	過去の指摘が修正されない・ルールを作っても守らない・一方向だけ見て過去の指摘を忘れる事態を、設計で防ぐ	過去の指摘を直さない・忘れる	fixed	ledger/ ・scripts/ledger.py・scripts/rules-check.sh・rv-regress・rc-verify・gate.sh・.claude/settings.json		
+F-0005	2026-12-02	本人	org	must	すべてを Claude Code がやるべきか。機械・Codex・Claude の分担を決める	役割の偏り	fixed	docs/review-response.md「担当の分け方」		

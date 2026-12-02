@@ -8,3 +8,9 @@
   2. `gate.sh` が「関門役なし」を「欠測・保留」と表示した → 表示を分けた。
 - 読者役が `plot/`・`bible/` を読んでいないことを確認した（`rv-ranker`・`rv-newcomer`・`rv-character`・`rv-buyer`）。
 - 後始末: ダミー本文・ダミープロットは確認後に削除する（作品に混ぜない）。
+
+## 2026-12-02 指摘への対応・検証・台帳の実走（ダミー本文のレビュー結果で）
+- `scripts/codex.sh respond review/000`: 原因 → 対策案 → 反対役（`CRITIC: REVISE`）→ 決定の下書き（`FINDING:` 13行）まで最後まで通った。
+- `ledger.py import`: 13件を登録（must=open、見送り=wontfix、保留=deferred）。`ledger.py check 000` は未解決の must があるので NG を返した。
+- **直したと申告して実際は直していない場合**: 指摘 F-0006 を `fixed`（本文は未修正）にして `scripts/codex.sh verify` を回したところ、`rc-verify` が `fail`（検証できない）を返し、台帳は `open` に戻り、`gate.sh`・`ledger.py check` は NG のままだった。**直した本人は完了にできない、という設計が動いた。**
+- 後始末: テスト用の台帳・ダミー本文・ダミーのレビュー結果は削除（台帳は退避から復元）。
