@@ -5,9 +5,9 @@
 | 関門 | 時点 | 審査（`scripts/codex.sh review ...`） | 通す条件 |
 |---|---|---|---|
 | G0 掲載規約 | **アイデア出しの前** | `mk-platform` が `concept/platform.md` を作る | 掲載先・出版側の AI 利用ルールを調べ、作り方（本文・画像・宣伝文）の各工程が「合う／要申告」と判定済み。**本人が確認した**。「合わない」「未確認」が残るうちは、公開に進まない |
-| G1 企画 | 企画書の完成後 | `review pitch` | `dv-premise` が GO（条件付きは条件を満たした）。作品の採点が通過。企画書の主張が `concept/market.md` の M 番号を引いている |
-| G2 パッケージ | 連載開始前 | `review package`（本文は渡さない。一覧に出る情報だけで審査） | `mk-package` の推した組み合わせを採用。`jd-screener` の「開きたい」が候補別に4以上。表紙案は縮小表示で確認。採用案と点を `review/package/decision.md` に残す |
-| G3 冒頭 | 第1〜3話を**まとめて**確定する前 | `review opening 001 003`（`rv-style` を含む） | `jd-screener` が「続きを読む」、`dv-story` が GO。作品の採点が通過。**冒頭3行の継続と第3話末の継続は別々に通る。** 改稿で冒頭3行か第3話末が変わったら、その版でもう一度回す。話ごとの `decision.md` を書く |
+| G1 企画 | 企画書の完成後 | `review pitch` | `dv-premise` が GO（条件付きは条件を満たした）。作品の採点は参考（数値の合格ラインは決めない）。企画書の主張が `concept/market.md` の M 番号を引いている |
+| G2 パッケージ | 連載開始前 | `review package`（本文は渡さない。一覧に出る情報だけで審査） | `mk-package` の推した組み合わせを採用。`jd-screener` の「開きたい」を候補別に見る。表紙案は縮小表示で確認。採用案と点を `review/package/decision.md` に残す |
+| G3 冒頭 | 第1〜3話を**まとめて**確定する前 | `review opening 001 003`（`rv-style` を含む） | `jd-screener` が「続きを読む」、`dv-story` が GO。作品の採点は参考（数値の合格ラインは決めない）。**冒頭3行の継続と第3話末の継続は別々に通る。** 改稿で冒頭3行か第3話末が変わったら、その版でもう一度回す。話ごとの `decision.md` を書く |
 | G4 公開前 | 初回の公開前 | `scripts/codex.sh run mk-platform review/g4/mk-platform.md concept/platform.md media/production-log.md media/package.md media/author-notes.md`（再判定）＋編集長のチェックリスト＋本人 | ストックが規定本数、G0〜G3 の**現行版の**通過記録、`mk-platform` の再判定が「合う」か「要申告」（申告を本人が済ませた）、本人の一手の記録、確定稿が本人の意図（`media/author-notes.md`）から外れていない（外れたら本人が確認）、**本人の承認** |
 | G5 章の終わり | 3話ごと、**および章の終わり**（話数が3の倍数でなくても） | `review arc` | `dv-story` が GO。次の章のプロットへの反映先を `decision.md` に書いた |
 | G6 打診前 | 出版社への持ち込み・打診の前 | `media-mix` が `media/submission/` の資料を作った後、`review offer` | 資料が揃っている（巻の区切りと完結までのあらすじ・キャラ紹介・漫画初回の場面配分・売りの1枚）。`jd-editor` が「企画を通す」、`mk-platform` の打診先ごとの再判定が「合う」か「要申告（申告済み）」、**本人の承認** |

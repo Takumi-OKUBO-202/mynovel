@@ -3,6 +3,7 @@
   ledger.py add --source 本人|レビュー|組織|検査 --target <対象> --severity must|should|info --finding "…" [--cause 型]
   ledger.py import review/<対象>/decision.md      decision.md の FINDING: 行を台帳に登録
   ledger.py open [--target T]                      未解決（open / fixed=未検証）と保留を表示
+  ledger.py accept <ID> "<完了条件>"                  完了条件を決める（open で未設定の時だけ。直した後は変えられない）
   ledger.py fixed <ID> <修正した場所> --by <直した人>   状態を fixed に（まだ完了ではない）
   ledger.py apply-verify <verify.md>               別の人（rc-verify）の検証結果を反映。pass のみ verified
   ledger.py check <対象>                            対象に未解決の must があれば終了コード1（関門で使う）
@@ -14,8 +15,8 @@ verified にできるのは apply-verify だけ。検証結果のファイルに
 """
 import sys, os, re, csv, argparse, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F = os.path.join(ROOT, "ledger", "findings.tsv")
-COLS = ["id","date","source","target","severity","finding","cause","status","due","fixed_by","fix_ref","verify_ref","note"]
+F = os.environ.get("LEDGER_FILE") or os.path.join(ROOT, "ledger", "findings.tsv")
+COLS = ["id","date","source","target","severity","finding","cause","status","due","accept","fixed_by","fix_ref","verify_ref","note"]
 
 def load():
     if not os.path.exists(F): return []
@@ -56,11 +57,12 @@ def main():
             if not m: continue
             parts = [x.strip() for x in m.group(1).split("|")]
             if len(parts) < 4: print("形式エラー（severity|指摘|原因の型|直す/見送り:理由/保留:きっかけ）:", line.strip()); return 1
-            sev, text, cause, act = parts[:4]; due = parts[4] if len(parts) > 4 and parts[4] else "この話"
+            sev, text, cause, act = parts[:4]; accept = parts[5] if len(parts) > 5 else ""; due = parts[4] if len(parts) > 4 and parts[4] else "この話"
             if due not in ("この話", "章末", "巻末"): print("期限は この話／章末／巻末:", line.strip()); return 1
             if sev not in ("must", "should", "info"): print("severity は must/should/info:", line.strip()); return 1
             if any(x["target"] == target and x["finding"] == clean(text) for x in rows): continue
-            r = {c: "" for c in COLS}; r.update(id=nid(rows), date=datetime.date.today().isoformat(), source="レビュー", target=target, severity=sev, finding=clean(text), cause=clean(cause), due=due)
+            r = {c: "" for c in COLS}; r.update(id=nid(rows), date=datetime.date.today().isoformat(), source="レビュー", target=target, severity=sev, finding=clean(text), cause=clean(cause), due=due, accept=clean(accept))
+            if sev == "must" and act.startswith("直す") and not accept: print("must の「直す」には完了条件（6番目）が必要:", line.strip()); return 1
             if act.startswith("直す"): r["status"] = "open"
             elif act.startswith("見送り"):
                 if ":" not in act and "：" not in act: print("見送りは理由が必要（見送り:理由）:", line.strip()); return 1
@@ -78,6 +80,12 @@ def main():
         print(f"未解決 {len(u)} 件（open/fixed=未検証）"); show(u)
         if d: print(f"保留 {len(d)} 件"); show(d)
         return 0
+    if cmd == "accept":
+        for r in rows:
+            if r["id"] == rest[0]:
+                if r["status"] != "open" or r.get("accept"): print("NG 完了条件を決められるのは、open で未設定の時だけです"); return 1
+                r["accept"] = clean(rest[1]); save(rows); print("完了条件を設定", r["id"]); return 0
+        print("ID なし"); return 1
     if cmd == "fixed":
         by = rest[rest.index("--by") + 1] if "--by" in rest else "unknown"
         for r in rows:
@@ -90,6 +98,13 @@ def main():
         mv = re.search(r"^VERIFIER:\s*(\S+)", txt, re.M)
         if not mv: print("NG 検証結果に『VERIFIER: <役>』がありません"); return 1
         verifier = mv.group(1)
+        if verifier != "rc-verify": print(f"NG 検証者は rc-verify だけです（{verifier}）"); return 1
+        target = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(rest[0]))))
+        for nl in txt.splitlines():
+            mn = re.match(r"^NEW:\s*(must|should|info)\s*\|\s*(.+?)\s*\|\s*(.*)$", nl.strip())
+            if mn:
+                rr = {c: "" for c in COLS}; rr.update(id=nid(rows), date=datetime.date.today().isoformat(), source="検証", target=target, severity="should" if mn.group(1) == "must" else mn.group(1), finding=clean(mn.group(2)), cause=clean(mn.group(3)), status="open", due="章末")
+                rows.append(rr)
         for line in txt.splitlines():
             m = re.match(r"^VERIFY:\s*(F-\d+)\s*\|\s*(pass|fail)\s*\|\s*(.*)$", line.strip())
             if not m: continue

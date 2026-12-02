@@ -17,6 +17,6 @@ while IFS=$'\t' read -r id pat msg src sc; do
       echo "- **$id** $msg（由来: $src）— $f"; echo "$out" | sed 's/^/    /'; total=$((total+1))
     fi
   done
-done < rules/checks.tsv
-n=$(($(wc -l < rules/checks.tsv)-1))
+done < "${RULES_FILE:-rules/checks.tsv}"
+n=$(($(wc -l < "${RULES_FILE:-rules/checks.tsv}")-1))
 echo; echo "検査した規約: ${n} 件／違反のあった規約: ${total} 件"
