@@ -10,6 +10,7 @@
 #   scripts/codex.sh review opening <NNN> <NNN>     G3 冒頭: 第1〜3話の確定前（8人。審査員・反対役・文体）、統合
 #   scripts/codex.sh review offer                   G6 書籍化・コミカライズの打診前（6人）、統合
 #   scripts/codex.sh review org                     組織の採点（org-judge・dv-org）、統合
+#   scripts/codex.sh respond <レビューのフォルダ>   レビューへの対応: 原因＋目的の乖離（並行）→対策→対策への反対（docs/review-response.md）
 #
 # 役割の中身は codex/roles/<役割>.md。結果は出力先に書かれ、ログは .codex-logs/。
 # 同時実行数は CODEX_PAR（既定 5）。CODEX_DRY=1 で、ファイルに触れず表示だけ。
@@ -123,5 +124,19 @@ case "$cmd" in
         panel "review/org" "org-judge dv-org" "CLAUDE.md AGENTS.md docs/ codex/roles/ .claude/ scripts/codex.sh" "" ;;
       *) echo "review の種類: episode|plot|arc|pitch|package|opening|offer|org"; exit 1 ;;
     esac ;;
+  respond)
+    d="${1:?レビューのフォルダを指定}"; r="$d/response"
+    [ -s "$d/summary.md" ] || { echo "summary.md がありません: $d" >&2; exit 1; }
+    if [ "${CODEX_DRY:-}" != 1 ] && [ -n "$(find "$r" -maxdepth 1 -name '*.md' -print -quit 2>/dev/null)" ]; then
+      old="$r/_old/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$old"; mv "$r"/*.md "$old"/
+    fi
+    ctx="$d/summary.md docs/purpose.md docs/stage.md docs/org-findings.md review/lessons.md"
+    run_one rc-cause "$r/cause.md" "$d/summary.md docs/org-findings.md review/lessons.md" & p1=$!
+    run_one rc-purpose "$r/purpose.md" "$d/summary.md docs/purpose.md docs/stage.md" & p2=$!
+    wait $p1; a=$?; wait $p2; b=$?
+    [ $a -eq 0 ] && [ $b -eq 0 ] || { echo "中断: 原因または目的の分析が失敗しました。対策に進みません。" >&2; exit 1; }
+    run_one rc-remedy "$r/remedy.md" "$r/cause.md $r/purpose.md $d/summary.md docs/review-response.md docs/stage.md" || exit 1
+    run_one rc-critic "$r/critic.md" "$r/remedy.md $r/cause.md $r/purpose.md docs/purpose.md docs/review-response.md" || exit 1
+    echo "完了: $r/（critic.md の1行目 CRITIC: を確認し、decision.md を書く）" ;;
   *) sed -n '2,28p' "$0"; exit 1 ;;
 esac

@@ -21,7 +21,7 @@ description: 連載の1話を、プロット→Codexのプロットレビュー�
 5. `scripts/codex.sh review episode <NNN>`。
 
 ## 確定まで
-6. **`summary.md` と `rule-proposals.md` だけを読み**、`review/<NNN>/decision.md` を書く（直す項目・指摘元・**原因の型**、機械修正、採用するルール案。末尾に `DECISION: 通過` か `DECISION: 保留`、条件付きなら `CONDITIONS_MET: yes`。STOP は `docs/gates.md` に従う）。`review/lessons.md` を見て、**同じ型が2回目なら個別に直さず規約化する**（`docs/improvement-process.md`）。採用したルール案は `rules/style.md` に入れる。重要な修正は `media/metrics/changes.md` に記録する。
+6. **`summary.md` と `rule-proposals.md` だけを読み**、`review/<NNN>/decision.md` を書く（直す項目・指摘元・**原因の型**、機械修正、採用するルール案。末尾に `DECISION: 通過` か `DECISION: 保留`、条件付きなら `CONDITIONS_MET: yes`。STOP は `docs/gates.md` に従う）。`review/lessons.md` を見て、**同じ型が2回目なら個別に直さず規約化する**（`docs/review-response.md`）。採用したルール案は `rules/style.md` に入れる。重要な修正は `media/metrics/changes.md` に記録する。
 7. 機械修正があれば `scripts/codex.sh run fixer review/<NNN>/fixer.md review/<NNN>/decision.md manuscript/draft/<NNN>.md`。続けて writer に改稿させる（1回）。
 8. 確定前に機械で確認する: `grep -n "【要確認" manuscript/draft/<NNN>.md`（残っていれば確定しない）、`rules/style.md` の機械で拾える禁止表記、`rv-style` の「確定を保留すべきもの」と検査失敗（残っていれば確定しない）。**`media/author-notes.md` の本人の選択・台詞が本文に残っているかを照合し、外れていたら本人に確認する。**編集長が改稿を頭から通読し、問題がなければ `manuscript/final/<NNN>.md` に移す。
 8b. 関門（第1〜3話・章の終わり）は `scripts/gate.sh review/<フォルダ>` が OK を返すまで、次の工程に進まない。

@@ -26,6 +26,7 @@ case "$gate" in
   GO) ;;
   CONDITIONAL) grep -q "^CONDITIONS_MET: *yes" "$d/decision.md" || fail "条件付き: decision.md に『CONDITIONS_MET: yes』がありません" ;;
   STOP) grep -q "^STOP_OVERRIDE: *本人承認" "$d/decision.md" || fail "STOP です。本人承認の記録（STOP_OVERRIDE）がありません" ;;
+  NONE) fail "関門の審査員がいないレビューです（gate.sh は G1〜G3・G5 などの関門用）" ;;
   HOLD|*) fail "判定が $gate です（欠測・保留。再実行してください）" ;;
 esac
 if [ -n "$score" ] && [ "$score" != "none" ]; then
