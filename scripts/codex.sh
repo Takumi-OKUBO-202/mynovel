@@ -5,7 +5,11 @@
 #   scripts/codex.sh review episode <NNN>         初稿をレビュアー9人で読み、rv-chief が統合
 #   scripts/codex.sh review plot <NNN>            書く前のプロットを4人で読み、統合
 #   scripts/codex.sh review arc <NNN> <NNN>       確定稿の通し読み（5人）、統合
-#   scripts/codex.sh review pitch                 企画書と全体構成（5人）、統合
+#   scripts/codex.sh review pitch                 G1 企画: 企画書と全体構成（9人。反対役・審査員を含む）、統合
+#   scripts/codex.sh review package               G2 パッケージ: タイトル・あらすじ・タグ（5人）、統合
+#   scripts/codex.sh review opening <NNN> <NNN>   G3 冒頭: 第1〜3話の確定前（6人。下読み・審査員・反対役）、統合
+#   scripts/codex.sh review submit                G6 応募前: パッケージ・冒頭・企画（6人）、統合
+#   scripts/codex.sh review org                   組織の採点（org-judge・dv-org）
 #
 # 役割の中身は codex/roles/<役割>.md。結果は出力先に書かれ、ログは .codex-logs/。
 # 同時実行数は CODEX_PAR（既定 5）。CODEX_DRY=1 で実行せずに表示だけ。
@@ -18,7 +22,7 @@ PAR="${CODEX_PAR:-5}"
 
 effort_of() {
   case "$1" in
-    rv-ranker|rv-character|rv-newcomer|rv-buyer|rv-comic|copywriter|archivist|fixer|artist) echo low ;;
+    rv-ranker|rv-character|rv-newcomer|rv-buyer|rv-comic|copywriter|archivist|fixer|artist|jd-screener) echo low ;;
     *) echo medium ;;
   esac
 }
@@ -67,9 +71,18 @@ case "$cmd" in
         panel "review/$n/plot" "rv-editor rv-ranker rv-continuity rv-comic" "$f" ;;
       arc)
         a="$1"; b="$2"; files=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/final/$i.md"; done | tr '\n' ' ')
-        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer" "$files" ;;
+        panel "review/arc_${a}-${b}" "rv-editor rv-ranker rv-character rv-newcomer rv-buyer dv-story jd-editor jd-contest" "$files" ;;
       pitch)
-        panel "review/pitch" "rv-editor rv-ranker rv-buyer rv-comic media-mix" "concept/pitch.md plot/series.md" ;;
+        panel "review/pitch" "rv-editor rv-ranker rv-buyer rv-comic media-mix dv-premise dv-award jd-editor jd-contest" "concept/pitch.md plot/series.md concept/awards.md concept/market.md" ;;
+      package)
+        panel "review/package" "mk-package jd-screener rv-ranker rv-newcomer dv-premise" "media/package.md concept/market.md" ;;
+      opening)
+        a="$1"; b="$2"; files=$(for i in $(seq -w "$a" "$b"); do echo "manuscript/draft/$i.md"; done | tr '\n' ' ')
+        panel "review/opening_${a}-${b}" "jd-screener jd-editor jd-contest dv-story rv-ranker rv-newcomer" "media/package.md $files" ;;
+      submit)
+        panel "review/submit" "jd-contest jd-editor jd-screener dv-award dv-premise mk-contest" "media/package.md concept/pitch.md concept/awards.md plot/series.md manuscript/final/" ;;
+      org)
+        panel "review/org" "org-judge dv-org" "CLAUDE.md AGENTS.md docs/ codex/roles/ .claude/ scripts/codex.sh" ;;
       *) echo "review の種類: episode|plot|arc|pitch"; exit 1 ;;
     esac ;;
   *) sed -n '2,12p' "$0"; exit 1 ;;

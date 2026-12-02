@@ -6,29 +6,29 @@
 
 ## 組織（誰が何をするか）
 
-**Claude のトークンを節約するため、Codex に投げられる作業はすべて Codex に投げる（2026-12-02 本人指示）。** Claude に残すのは、作品の質を決める創作と編集長の判断だけ。レビュアーは Codex に多く置き、改善に使う。
+目的は **賞を取ること、そのために読まれること、書籍化・コミカライズまで届くこと**。作る側だけでなく、止める側・売る側・審査する側を置く。**Claude のトークンを節約するため、Codex に投げられる作業はすべて Codex に投げる**（2026-12-02 本人指示）。
 
-### Claude 側（`.claude/agents/`）
-| 担当 | 役割 | モデル |
-|---|---|---|
-| 編集長 | 進行・判断（`decision.md`）・最終の通読。Codex のレビューは `summary.md` だけ読む | 本体 |
-| idea-man | 題材・設定・展開・見せ場のアイデアを大量に出す | sonnet |
-| series-architect | 企画書・巻構成・タイトル | sonnet |
-| setting-keeper | 世界観とキャラの正本 `bible/` | sonnet |
-| plotter | 章と話のプロット（引き・山場・絵になる一コマ） | sonnet |
-| **writer（執筆者）** | 本文の初稿と改稿 | sonnet |
+### 作る側（Claude、`.claude/agents/`、すべて sonnet）
+idea-man（アイデア）／series-architect（企画書・巻構成）／setting-keeper（設定の正本 `bible/`）／plotter（プロット）／**writer（執筆者）**／**marketer（タイトル・あらすじ・タグ・表紙の指示・連載開始の戦略）**。編集長（私）は進行と判断（`decision.md`）、最終の通読。
 
-### Codex 側（`codex/roles/`、呼び出しは `scripts/codex.sh`）
+### 読む側と審査する側（Codex、`codex/roles/`、呼び出しは `scripts/codex.sh`）
 | 区分 | 役割 |
 |---|---|
-| **レビュアー（9人＋統合）** | `rv-editor` 担当編集／`rv-ranker` ランキング常連／`rv-character` キャラ好き／`rv-newcomer` ジャンル初心者／`rv-buyer` 書籍購入者（読者役4人は本文だけ読む）／`rv-continuity` 設定照合／`rv-style` 規約・AIっぽさ・誤字／`rv-emotion` 感情と体の描写／`rv-comic` コミカライズ担当／`rv-chief` 統合して `summary.md` と `rule-proposals.md` |
-| 制作の補助 | `ideas` 対抗案／`market-auditor` Muse の調査の監査／`media-mix` 書籍化・コミカライズ評価／`archivist` 台帳とレビュアー成績の記録／`copywriter` あらすじ・タグ・告知文／`fixer` 誤字などの機械修正だけ本文に当てる |
-| 画像 | `art-director` 見た目の正本と仕様書／`artist` 生成／`art-checker` 検品 |
+| **反対役（止める人）** | `dv-premise` 企画／`dv-story` 章・巻の連載／`dv-award` 賞の落とし穴／`dv-org` 組織と手順。**STOP は編集長が単独で覆せない**（`docs/gates.md`） |
+| **審査員** | `jd-screener` 下読み（あらすじと第1〜3話だけで通すか）／`jd-editor` 出版編集／`jd-contest` 賞の選考基準で採点 |
+| **マーケ** | `mk-package` タイトル・あらすじの審査／`mk-contest` 賞の担当（規約・AI規定・締切・選考基準 → `concept/awards.md`）／`mk-analytics` 数字の診断 |
+| **レビュアー（9人＋統合）** | `rv-editor`／`rv-ranker`／`rv-character`／`rv-newcomer`／`rv-buyer`（読者役4人は本文だけ読む）／`rv-continuity`／`rv-style`／`rv-emotion`／`rv-comic`／`rv-chief`（統合） |
+| 制作の補助 | `ideas` 対抗案／`market-auditor` Muse の調査の監査／`media-mix` 書籍化・コミカライズ評価／`archivist` 台帳と成績の記録／`copywriter` 宣伝文／`fixer` 機械修正 |
+| 画像 | `art-director`／`artist`／`art-checker` |
+| 組織の採点 | `org-judge`（`docs/rubric.md` の12軸で採点）。`review org` で回す |
 
 ### 市場調査
-**Muse**（GitHub の `muse/` 経由）。監査は Codex `market-auditor`。
+**Muse**（GitHub の `muse/` 経由）。監査は Codex `market-auditor`・`mk-contest`。
 
-**分担の考え方**: 書く人（Claude）と読む人（Codex）を別のモデルにする。自分の書いた破綻は自分では見えない。レビュアーを観点ごとに分けて並行で読ませ、統合役が1枚にまとめるので、編集長は1枚読むだけで判断できる。
+### 関門
+G0 賞と規約／G1 企画／G2 パッケージ／G3 冒頭／G4 連載開始前／G5 章の終わり／G6 応募前。通過条件と STOP の扱いは `docs/gates.md`。**作る側は関門を自分で通過にできない。** 評価の物差しは `docs/rubric.md`。
+
+**賞の応募について**: 多くの賞は AI 利用に規定を置く。この作品の作り方が応募する賞の規定に合うかを G0 で確認し、確認できないまま公開・応募しない。
 
 ## モデル・トークン方針
 
@@ -46,9 +46,10 @@
 
 ## 進め方
 
-1. **企画（`/kikaku`）**: Muse の調査 → Codex の監査 → idea-man と Codex の発想 → series-architect の企画書 → Codex のレビュー → **本人の承認** → setting-keeper の bible → Codex のキャラデザ → plotter の第1章。
-2. **連載（`/episode`）**: 1話ずつ。プロットと初稿をそれぞれ Codex のレビュアーが読む。手順は `.claude/skills/episode/SKILL.md`。3話ごとに Codex で通し読み。
-3. **章の節目**: Codex の `media-mix` が書籍化・コミカライズの視点で評価し、`copywriter` があらすじ・タグを更新する。レビュアーの成績（`review/reviewer-stats.md`）でレビュアーを入れ替える。
+1. **企画（`/kikaku`）**: Muse の調査 → Codex の監査・賞の調査（G0）→ idea-man と Codex の発想 → series-architect の企画書 → 反対役と審査員のレビュー（G1）→ **本人の承認** → setting-keeper の bible → marketer のパッケージ（G2）→ Codex のキャラデザ → plotter の第1章。
+2. **連載（`/episode`）**: 第1〜3話は冒頭の関門（G3）、以降は1話ずつ。プロットと初稿をそれぞれ Codex のレビュアーが読む。手順は `.claude/skills/episode/SKILL.md`。3話ごとに Codex で通し読み。
+3. **公開後**: 本人が貼った数字（`media/metrics/`）を `mk-analytics` が診断し、marketer・writer・plotter のどれを直すか決める。
+4. **章の節目（G5）**: Codex の `media-mix` が書籍化・コミカライズの視点で評価し、`copywriter` があらすじ・タグを更新する。レビュアーの成績（`review/reviewer-stats.md`）でレビュアーを入れ替える。
 
 手順の詳細と成果物の一覧は `docs/workflow.md`。
 
