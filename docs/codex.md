@@ -10,7 +10,7 @@
 ## 呼び出し方（`scripts/codex.sh`）
 
 ```bash
-scripts/codex.sh review episode 004        # 初稿をレビュアー9人で並行に読み、rv-chief が summary.md に統合
+scripts/codex.sh review episode 004        # 初稿を暫定の5人で並行に読み、rv-chief が summary.md に統合
 scripts/codex.sh review plot 004           # 書く前のプロットを4人で読む
 scripts/codex.sh review arc 004 006        # G5 確定稿の通し読み＋プロットと全体構成（8人）
 scripts/codex.sh review pitch              # G1 企画書と全体構成（9人。反対役・審査員を含む）

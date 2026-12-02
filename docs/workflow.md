@@ -29,7 +29,7 @@
 | 2 | Codex `review plot <NNN>`（4人） | `review/<NNN>/plot/summary.md` |
 | 3 | 編集長（summary だけ読み、必要なら plotter に1回直させる） | — |
 | 4 | writer（sonnet、初稿） | `manuscript/draft/<NNN>.md` |
-| 5 | Codex `review episode <NNN>`（9人＋統合） | `review/<NNN>/summary.md`、`rule-proposals.md` |
+| 5 | Codex `review episode <NNN>`（暫定の5人＋統合） | `review/<NNN>/summary.md`、`rule-proposals.md` |
 | 6 | 編集長（summary だけ読む） | `review/<NNN>/decision.md`（直す項目・指摘元・機械修正・採用するルール案） |
 | 7 | Codex `fixer`（機械修正） → writer（sonnet、改稿1回） | `manuscript/draft/<NNN>.md` |
 | 8 | 編集長が通読して確定 | `manuscript/final/<NNN>.md` |

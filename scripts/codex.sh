@@ -2,7 +2,7 @@
 # Codex に役割を渡して実行する（codex exec を直接使う。並列実行できる）。
 #
 #   scripts/codex.sh run <役割> <出力先> <対象...>
-#   scripts/codex.sh review episode <NNN> [--full]  既定は暫定の5人。--full で全役（docs/cadence.md）
+#   scripts/codex.sh review episode <NNN>           毎話のレビュー（既定は暫定の5人。docs/cadence.md）
 #   scripts/codex.sh review plot <NNN>              書く前のプロットを4人で読み、統合
 #   scripts/codex.sh review arc <NNN> <NNN>         G5 章のまとまり: 確定稿の通し読み＋プロットと全体構成、統合
 #   scripts/codex.sh review pitch                   G1 企画: 企画書と全体構成（9人。反対役・審査員を含む）、統合
@@ -104,7 +104,7 @@ case "$cmd" in
       episode)
         n="$1"; f="manuscript/draft/$n.md"; [ -f "$f" ] || { echo "初稿がありません: $f"; exit 1; }
         roles="rv-editor rv-ranker rv-continuity rv-style rv-regress"   # 既定は暫定（docs/cadence.md）
-        [ "${2:-}" = "--full" ] && roles="rv-editor rv-ranker rv-character rv-newcomer rv-buyer rv-continuity rv-style rv-emotion rv-comic rv-regress"
+        [ -z "${2:-}" ] || { echo "review episode は <NNN> だけを受け付けます（余分な引数: $2）" >&2; exit 1; }
         PRE_CMD="scripts/rules-check.sh --scope episode $f > review/$n/rules-check.md"
         panel "review/$n" "$roles" "$f" "plot/episodes/$n.md review/$n/rules-check.md" ;;
       plot)
