@@ -4,4 +4,5 @@
 - `review/reviewer-stats.md`: その話の `decision.md` を読み、レビュアーごとに「指摘数・採用数」を1行追記する
 - `HANDOFF.md` の「現在地」の確定済み話数
 - `media/production-log.md`: その話の作り方を1行追記（`decision.md` と `review/<NNN>/` から事実だけ。分からなければ「要確認」）
+- `review/lessons.md`: その話の `decision.md` の「原因の型」ごとに回数と出た話を更新する。2回目に達した型は「規約化が必要」と報告に書く
 - **報告**: 更新したファイルと、更新できなかった項目を `review/<NNN>/archivist.md` に書く（`HANDOFF.md` は報告先ではなく更新対象）
