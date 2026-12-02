@@ -6,7 +6,7 @@ Muse（Meta の AI エージェント）は市場調査と文体調査の担当�
 
 | 場所 | 書く人 | 中身 |
 |---|---|---|
-| `muse/requests/<YYYY-MM-DD>_<テーマ>.md` | Claude（market-analyst・編集長） | 調査の依頼書 |
+| `muse/requests/<YYYY-MM-DD>_<テーマ>.md` | Claude（編集長）。Codex の market-auditor が案を書くこともある | 調査の依頼書 |
 | `muse/reports/<YYYY-MM-DD>_<テーマ>.md` | **Muse** | 調査結果。Claude 側は編集しない |
 | `muse/reports/<...>.audit.md` は置かない | — | 監査結果は `concept/market.md` に入れる |
 
@@ -33,4 +33,4 @@ Muse（Meta の AI エージェント）は市場調査と文体調査の担当�
 1. Claude が `muse/requests/` に依頼書を置き、main に push する。
 2. Claude は、本人が Muse に貼れる依頼文をチャットに出す。本人がそれを Muse に貼る。
 3. Muse が調査して `muse/reports/` に置き、main に push する。
-4. Claude の market-analyst が監査し、使える結論だけを `concept/market.md` に入れる（採用／条件付き／不採用）。
+4. Codex の market-auditor が監査し、使える結論だけを `concept/market.md` に入れる（採用／条件付き／不採用）。

@@ -6,47 +6,49 @@
 
 ## 組織（誰が何をするか）
 
-| 担当 | 役割 | 実体 | モデル |
-|---|---|---|---|
-| 編集長 | 全体の進行・判断・最終の読み。依頼書を書き、結果をまとめて決める | Claude Code 本体（このセッション） | — |
-| 市場調査 | なろう・カクヨムのランキング・タグ・読者の声・文体の調査 | **Muse**（GitHub の `muse/` 経由） | — |
-| market-analyst | Muse の調査を監査し、使える結論だけを `concept/market.md` に入れる。Muse への依頼書を書く | `.claude/agents/` | sonnet |
-| idea-man | 題材・設定・展開・見せ場のアイデアを大量に出す（削らない） | `.claude/agents/` | sonnet |
-| **Codex（発想）** | idea-man とは別のモデルの目で、対抗案・ひねり案を出す | Codex | GPT（effort: medium） |
-| series-architect | 企画書（一行コンセプト・読者への約束・売り・巻構成・タイトル）を作る | `.claude/agents/` | sonnet |
-| setting-keeper | 世界観・キャラ・用語の正本 `bible/` を設計し、矛盾を出さない | `.claude/agents/` | sonnet |
-| plotter | 章と話ごとのプロット（引き・山場・絵になる一コマ）を作る | `.claude/agents/` | sonnet |
-| **writer（執筆者）** | 本文の初稿と改稿 | `.claude/agents/` | sonnet |
-| **Codex（編集者）** | 書き手と別のモデルの目で、初稿を初見で読み、編集の指摘を出す。本文は書き換えない | Codex | GPT（effort: medium） |
-| first-readers | 初見の読者パネル（4人）。面白さ・引き・離脱する箇所を出す | `.claude/agents/` | haiku |
-| proofreader | 設定の矛盾・誤字・規約違反の機械的な照合 | `.claude/agents/` | haiku |
-| archivist | 確定後に時系列・伏線・用語の台帳を更新する | `.claude/agents/` | haiku |
-| visual-director | キャラデザ・表紙・挿絵・コミカライズ用の画の仕様と生成プロンプトを作り、出来た画像を検品する | `.claude/agents/` | sonnet |
-| **Codex（画像）** | visual-director の仕様書から画像を生成する | Codex（image_generation） | GPT（effort: low） |
-| media-mix-producer | 書籍化・コミカライズの視点で企画と章を評価し、巻の区切り・見せ場・持ち込み資料を作る | `.claude/agents/` | sonnet |
-| copywriter | 各話のあらすじ・タグ・後書き・告知文 | `.claude/agents/` | haiku |
+**Claude のトークンを節約するため、Codex に投げられる作業はすべて Codex に投げる（2026-12-02 本人指示）。** Claude に残すのは、作品の質を決める創作と編集長の判断だけ。レビュアーは Codex に多く置き、改善に使う。
 
-**分担の考え方**: 書く人と直す人を別のモデルにする（自分の書いた破綻は自分では見えない）。本文の執筆は日本語の文章が得意な Claude、編集の初見読みと画像生成は Codex。発想は両方から出して幅を取る。
+### Claude 側（`.claude/agents/`）
+| 担当 | 役割 | モデル |
+|---|---|---|
+| 編集長 | 進行・判断（`decision.md`）・最終の通読。Codex のレビューは `summary.md` だけ読む | 本体 |
+| idea-man | 題材・設定・展開・見せ場のアイデアを大量に出す | sonnet |
+| series-architect | 企画書・巻構成・タイトル | sonnet |
+| setting-keeper | 世界観とキャラの正本 `bible/` | sonnet |
+| plotter | 章と話のプロット（引き・山場・絵になる一コマ） | sonnet |
+| **writer（執筆者）** | 本文の初稿と改稿 | sonnet |
+
+### Codex 側（`codex/roles/`、呼び出しは `scripts/codex.sh`）
+| 区分 | 役割 |
+|---|---|
+| **レビュアー（9人＋統合）** | `rv-editor` 担当編集／`rv-ranker` ランキング常連／`rv-character` キャラ好き／`rv-newcomer` ジャンル初心者／`rv-buyer` 書籍購入者（読者役4人は本文だけ読む）／`rv-continuity` 設定照合／`rv-style` 規約・AIっぽさ・誤字／`rv-emotion` 感情と体の描写／`rv-comic` コミカライズ担当／`rv-chief` 統合して `summary.md` と `rule-proposals.md` |
+| 制作の補助 | `ideas` 対抗案／`market-auditor` Muse の調査の監査／`media-mix` 書籍化・コミカライズ評価／`archivist` 台帳とレビュアー成績の記録／`copywriter` あらすじ・タグ・告知文／`fixer` 誤字などの機械修正だけ本文に当てる |
+| 画像 | `art-director` 見た目の正本と仕様書／`artist` 生成／`art-checker` 検品 |
+
+### 市場調査
+**Muse**（GitHub の `muse/` 経由）。監査は Codex `market-auditor`。
+
+**分担の考え方**: 書く人（Claude）と読む人（Codex）を別のモデルにする。自分の書いた破綻は自分では見えない。レビュアーを観点ごとに分けて並行で読ませ、統合役が1枚にまとめるので、編集長は1枚読むだけで判断できる。
 
 ## モデル・トークン方針
 
-- **opus は使わない。** 判断・執筆・設計は sonnet、照合・記録・読者パネルは haiku。編集長（本体）は読む量を最小にし、重い読みはエージェントに渡す。
+- **opus は使わない。** Claude 側の創作は sonnet。読む・照合する・記録する・画像は Codex。編集長（本体）は Codex の `summary.md` と最終の通読だけを読む。
 - **エージェント間で本文を渡さない。** ファイルパスを渡し、必要なファイルだけ読ませる。結果はファイルに書かせ、返答は「結論とファイルパス」だけにさせる。
-- **1話あたりの呼び出し上限**: writer 2回（初稿＋改稿）、Codex 編集 1回、first-readers 1回、proofreader 1回、archivist 1回。指摘の再検証のために回し直さない（改稿後は編集長が通読して確定）。
-- **Codex はファイルを読みに行かせる。** 依頼書（`codex/briefs/`）に読むファイルと出力先を書き、プロンプトは短くする。手順は `docs/codex.md`。
+- **1話あたりの Claude の呼び出し**: plotter 1回（直し1回まで）、writer 2回（初稿＋改稿）。Codex のレビューは プロット1回・初稿1回。指摘の再検証のために回し直さない（改稿後は編集長が通読して確定）。
+- **Codex には役割ファイル（`codex/roles/`）とパスだけを渡す。** 依頼書を毎回書かない。手順は `docs/codex.md`。
 - 同じファイルを読み直さない。直す時は差分で直す。
 
 ## 外部との受け渡し（GitHub 経由）
 
 - **Muse**: 依頼は `muse/requests/`、Muse の成果は `muse/reports/`（Muse が書く。Claude 側は編集しない）。規約は `muse/README.md`。Muse に何か頼む時は、依頼書をファイルに置くだけで済ませず、**本人がそのまま Muse に貼れる依頼文を毎回チャットの返答に書く。**
-- **Codex**: 入口は `AGENTS.md`（Codex が自動で読む）。依頼書は `codex/briefs/`。セッション中はローカルで `scripts/codex-run.sh` から呼ぶ。Codex クラウド（GitHub 接続済み）に回す時は依頼書を main に push し、本人が貼れる依頼文をチャットに出す。成果は PR で戻る。詳細は `docs/codex.md`。
+- **Codex**: 入口は `AGENTS.md`（Codex が自動で読む）。役割は `codex/roles/`。セッション中はローカルで `scripts/codex.sh` から呼ぶ（並列可）。Codex クラウド（GitHub 接続済み）に回す時は依頼書を main に push し、本人が貼れる依頼文をチャットに出す。成果は PR で戻る。詳細は `docs/codex.md`。
 - Muse と Codex クラウドが読むのは **main**。依頼書と、見せる資料は main に入れる。
 
 ## 進め方
 
-1. **企画（`/kikaku`）**: Muse の調査 → market-analyst の監査 → idea-man と Codex の発想 → series-architect の企画書 → media-mix-producer の評価 → **本人の承認** → setting-keeper の bible → visual-director と Codex のキャラデザ → plotter の第1章。
-2. **連載（`/episode`）**: 1話ずつ。手順は `.claude/skills/episode/SKILL.md`。3話ごとに first-readers と Codex で通し読み。
-3. **章の節目**: media-mix-producer が書籍化・コミカライズの視点で章を評価し、copywriter があらすじ・タグを更新する。
+1. **企画（`/kikaku`）**: Muse の調査 → Codex の監査 → idea-man と Codex の発想 → series-architect の企画書 → Codex のレビュー → **本人の承認** → setting-keeper の bible → Codex のキャラデザ → plotter の第1章。
+2. **連載（`/episode`）**: 1話ずつ。プロットと初稿をそれぞれ Codex のレビュアーが読む。手順は `.claude/skills/episode/SKILL.md`。3話ごとに Codex で通し読み。
+3. **章の節目**: Codex の `media-mix` が書籍化・コミカライズの視点で評価し、`copywriter` があらすじ・タグを更新する。レビュアーの成績（`review/reviewer-stats.md`）でレビュアーを入れ替える。
 
 手順の詳細と成果物の一覧は `docs/workflow.md`。
 
@@ -58,12 +60,12 @@
 | `bible/` | 世界観・キャラ（1人1ファイル）・用語・時系列・伏線。**整合性はすべてここを正とする** |
 | `plot/` | `series.md`（全体と巻構成）、`arcs/`（章）、`episodes/<NNN>.md`（話のプロット） |
 | `manuscript/` | `draft/<NNN>.md`（初稿・改稿中）、`final/<NNN>.md`（確定稿） |
-| `review/<NNN>/` | その話の編集指摘・読者パネル・照合・編集長の判断 |
+| `review/<NNN>/` | Codex レビュアーの指摘・`summary.md`・編集長の `decision.md`。`review/reviewer-stats.md` はレビュアーの成績 |
+| `codex/roles/` | Codex の役割ファイル。`codex/briefs/` は特別な依頼の時だけ |
 | `rules/` | 文体と書き方の規約（`style.md`）。Muse の文体調査の監査後に作る |
 | `art/` | `briefs/`（画像の仕様書）、`images/`（生成画像）、`characters.md`（キャラの見た目の正本） |
 | `media/` | 書籍化・コミカライズ資料、あらすじ・タグ、応募履歴 |
 | `muse/` | Muse との受け渡し |
-| `codex/briefs/` | Codex への依頼書 |
 | `HANDOFF.md` | 今どこにいて、次に何をやるか。セッションの最初に読み、最後に更新する |
 
 ## 原則
