@@ -12,4 +12,4 @@ model: haiku
 - `world/claude/C-<YYYYMMDD>-<HHMM>-musereview.md`: 依頼書のパス・候補ID・貼る依頼文の写し。最終行 `状態: 完成 <YYYY-MM-DD HH:MM>`。
 
 ## やらない
-Muse に自分で送らない。候補を評価しない。依頼書の push はしない（経路は未決）。
+Muse に自分で送らない。候補を評価しない。依頼書は main に push してよい（確定 K18）。
