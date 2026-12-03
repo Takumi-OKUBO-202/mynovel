@@ -12,4 +12,4 @@ model: haiku
 - `world/claude/C-<YYYYMMDD>-<HHMM>-muse.md`: 依頼書のパス・何のための調べか（候補ID）・貼る依頼文の写し。最終行 `状態: 完成 <YYYY-MM-DD HH:MM>`。
 
 ## やらない
-Muse に自分で送らない。`muse/reports/` を書かない・読まない。依頼書の push はしない（経路は未決）。
+Muse に自分で送らない。`muse/reports/` を書かない・読まない。依頼書は main に push してよい（確定 K18）。
