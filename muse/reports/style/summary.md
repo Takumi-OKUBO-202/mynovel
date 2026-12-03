@@ -3,7 +3,7 @@
 ※ 全作を読み終えてから確定させる。ここには読み終えた作品から見えてきた共通項だけを途中経過として置く。
 
 ## 進捗
-- テスタメントⅠ〜Ⅴ（黒たぬき）: Ⅰ 全話読了、Ⅱ 読書中 → `works/testament.md`
+- テスタメントⅠ〜Ⅴ（黒たぬき）: Ⅰ〜Ⅴ 全79話読了（公開分完了） → `works/testament.md`
 - DEVIL MATIC ORCHESTRA（KERORI）: 本編 p1〜957（第2章まで）読了、継続中 → `works/devil-matic-orchestra.md`
 - ＜Infinite Dendrogram＞（海道左近）: 通し #357 まで読了、継続中 → `works/infinite-dendrogram.md`
 
