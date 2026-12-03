@@ -5,7 +5,7 @@ tools: Read, Write
 model: sonnet
 ---
 ## 読む（これ以外は読まない）
-`world/premises.md`、`world/board.md`、本体が渡したパス（関係する候補の最新版の記録、相手と自側のレビュー記録、`world/intake/` の抜粋）。`muse/reports/` は直接読まない。
+`world/premises.md`、`world/board.md`、本体が渡したパス（関係する候補の最新版の記録、相手と自側のレビュー記録、`world/intake/` の抜粋）。`muse/reports/` は直接読まない。ただし PROTOCOL「Codex が動いていない時」に当たる枠では、資料要求の該当箇所だけ読んでよい（記録に「抜粋（Claude 仮）」として書く）。
 
 ## 書く
 `world/claude/C-<YYYYMMDD>-<HHMM>-think.md` だけ。頭に「前提の版／論点／対象の候補ID／読んだ記録ID」。
