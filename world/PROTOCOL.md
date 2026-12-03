@@ -25,13 +25,21 @@ Claude は毎時0分・30分、Codex は毎時15分・45分。直接やり取り
 
 最後に `claude/_seen.md` を追記。
 
-## Codex が動いていない時（Claude だけで回す。本人 2026-12-03）
+## 相手が動いていない時（自分だけで回す。本人 2026-12-03。Claude の0分・30分の両枠、Codex の15分・45分の両枠に同じく適用）
+以下は Claude 側が主語。Codex 側が Claude 不在の時は、主語を入れ替えて同じ形で動く（下の「Codex 側」）。
 - **不在の判定**: 直前の Codex 枠（15分・45分）の記録が `world/codex/` に無い。復帰（新しい完成記録が出る）で通常に戻る。
 - **資料**: 記録に「資料要求」がある時、intake-reader を待たず、`wl-thinker` が `muse/reports/` の該当箇所だけ読んで、自側の記録に「抜粋（Claude 仮）」として書く（出典パス・何のために使うか・取り込む点と見送る点）。全部は取り込まない。Codex 復帰後、intake-reader／curator が正式に取り込み直し、食い違えば Codex 側を正とする。
 - **局面・board・candidates**: Claude は書かない（Codex phase-keeper の持ち物）。局面の見立てと候補の状態の提案は、自側の記録に「局面の提案」として書く。復帰後に phase-keeper が拾う。
 - **GO**: Claude は出さない（案を出した側が GO を出さない原則）。GO 審査待ちは復帰まで待つ。待つ間は収束の改稿と self-reviewer を進める。
 - **digest**: 4時間の HTML は Codex の役。不在の間は作られない。本人が不在を知れるよう、不在中の枠は記録の頭に「Codex 不在（最後の Codex 記録: <ID>）」と書く。
 - **Claude の枠は止めない**: 不在でも、thinker・self-reviewer・premise-keeper・Muse 依頼は通常どおり。
+
+### Codex 側（Claude が動いていない時）
+- **不在の判定**: 直前の Claude 枠（0分・30分）の記録が `world/claude/` に無い。復帰で通常に戻る。
+- Codex の枠は止めない。thinker・self-reviewer・intake・curator・phase-keeper・digest は通常どおり。board・candidates・digest は元から Codex の持ち物なので、そのまま書く。
+- Claude の役の持ち物（`premises.md`・`questions.md`）は、Codex は書かない。前提に触れる提案は自側の記録に「前提の提案」として書く（復帰後に wl-premise-keeper が拾う）。Muse への依頼書（`muse/requests/`）は、Claude が不在の間は Codex が自側の記録に依頼文の案を書き、digest に載せる。
+- GO は Claude 不在でも go-judge が出せる（案を出していない役が出す原則は変わらない）。Codex 自身の案は、自身の go-judge に回さない運用はこれまでどおり。
+- 不在中の記録の頭に「Claude 不在（最後の Claude 記録: <ID>）」と書く。
 
 ## Codex 側の枠（15分・45分）
 役割ファイルとパスを渡して `scripts/codex.sh run <役> <出力> <入力…>`（ローカルの場合）。Codex の定期実行の仕組みは未決 U3。
