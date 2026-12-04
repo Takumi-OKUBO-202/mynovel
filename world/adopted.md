@@ -9,5 +9,6 @@
 | IN-002 | muse/reports/mythology/analysis/usage-index.md §2・3・5 | 条件付き | 国境・攻略・ゲーム内復帰の全体方針 | IN-002 | 所属と移動の違い、探索と決着の接続を比較に使う。死後審判や固有の意匠は見送り | X-20261204-1045-curate |
 | IN-003 | muse/reports/mythology/analysis/usage-index.md §4・5 | 条件付き | 地形・周期で国を分ける比較 | IN-003 | 接続と時間の型のみ。固有名・世界の配置は見送り | X-20261204-1145-curate |
 | IN-004 | muse/reports/mythology/analysis/usage-index.md §4 | 条件付き | 国の禁じ事・貸し借りの比較 | IN-004 | 禁じ事の衝突と恩の時差のみ。国家間の互酬は自作 | X-20261204-1145-curate |
+| IN-005 | muse/reports/mythology/analysis/usage-index.md §5 | 条件付き | 定点と旧時代の重なり | IN-005 | 地理の基準と過去の残り方のみ比較。名・神話の地形・時間移動の設定は見送り | X-20261204-1245-curate |
 
 判断の語: 取り込み／条件付き（条件）／見送り（理由）／見送り（新しく作る）
