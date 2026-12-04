@@ -11,5 +11,6 @@
 | IN-004 | muse/reports/mythology/analysis/usage-index.md §4 | 条件付き | 国の禁じ事・貸し借りの比較 | IN-004 | 禁じ事の衝突と恩の時差のみ。国家間の互酬は自作 | X-20261204-1145-curate |
 | IN-005 | muse/reports/mythology/analysis/usage-index.md §5 | 条件付き | 定点と旧時代の重なり | IN-005 | 地理の基準と過去の残り方のみ比較。名・神話の地形・時間移動の設定は見送り | X-20261204-1245-curate |
 | IN-006 | muse/reports/mythology/analysis/usage-index.md §2・3・5 | 条件付き | 休止中の準備と、地形を利用・維持する世界 | IN-006 | 時間と通行の構造のみ。固有の姿・世界の配置は見送り | X-20261204-1345-curate |
+| IN-007 | muse/reports/mythology/analysis/usage-index.md §2・4、国と層の型のランク比較 | 条件付き | 国の扱い・約束・技の伝播 | IN-007 | 技の教授、越境と所属、共同の約束の型を比較。固有設定・人気の優劣は根拠にしない | X-20261204-1445-curate |
 
 判断の語: 取り込み／条件付き（条件）／見送り（理由）／見送り（新しく作る）
