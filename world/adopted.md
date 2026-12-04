@@ -7,5 +7,7 @@
 |---|---|---|---|---|---|---|
 | IN-001 | muse/reports/style/human-writing-rules-novel.md §6 | 条件付き | W-002・W-007の決着を予想できる構成 | IN-001 | 技の条件と代償、所作に伏線を置く技術を採る。固有演出は見送り | X-20261204-0715-curate |
 | IN-002 | muse/reports/mythology/analysis/usage-index.md §2・3・5 | 条件付き | 国境・攻略・ゲーム内復帰の全体方針 | IN-002 | 所属と移動の違い、探索と決着の接続を比較に使う。死後審判や固有の意匠は見送り | X-20261204-1045-curate |
+| IN-003 | muse/reports/mythology/analysis/usage-index.md §4・5 | 条件付き | 地形・周期で国を分ける比較 | IN-003 | 接続と時間の型のみ。固有名・世界の配置は見送り | X-20261204-1145-curate |
+| IN-004 | muse/reports/mythology/analysis/usage-index.md §4 | 条件付き | 国の禁じ事・貸し借りの比較 | IN-004 | 禁じ事の衝突と恩の時差のみ。国家間の互酬は自作 | X-20261204-1145-curate |
 
 判断の語: 取り込み／条件付き（条件）／見送り（理由）／見送り（新しく作る）
