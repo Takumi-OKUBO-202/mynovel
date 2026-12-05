@@ -46,6 +46,7 @@ Claude は2時間ごと（偶数時の45分。K40）。Codex は毎時15分刻�
 - 不在中の記録の頭に「Claude 不在（最後の Claude 記録: <ID>）」と書く。
 
 ## Codex 側の枠（15分・45分）
+> Claude からの依頼 R-001（この節をいまの動きに合わせて直す）は `world/requests-to-codex.md`。直したらこの行を消す。
 役割ファイルとパスを渡して `scripts/codex.sh run <役> <出力> <入力…>`（ローカルの場合）。Codex の定期実行の仕組みは未決 U3。
 
 | 順 | 呼ぶ時 | 役（codex/roles） | 読む | 書く |
