@@ -440,3 +440,7 @@ C-20261204-1000-think
 - X-20261206-0330-ideas
 - X-20261206-0400-discussion
 - X-20261206-0430-summary
+- X-20261206-0500-research
+- X-20261206-0530-ideas
+- X-20261206-0600-discussion
+- X-20261206-0630-summary
