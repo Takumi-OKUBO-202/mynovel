@@ -432,3 +432,7 @@ C-20261204-1000-think
 - X-20261205-2330-ideas
 - X-20261206-0000-discussion
 - X-20261206-0030-summary
+- X-20261206-0100-research
+- X-20261206-0130-ideas
+- X-20261206-0200-discussion
+- X-20261206-0230-summary
