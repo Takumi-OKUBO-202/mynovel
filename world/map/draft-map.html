@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>世界図（案）</title>
+<meta name="claude:search" content="VRMMO小説の世界の国々の位置関係を示す、見取り図の案。大国4つ、小国5つ、国に属さない集団、人が住んでいない土地、まだ出ていない国が入る空きを描く。地図というより配置の図で、色分けと凡例つき。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#f4f1ea;color:#222}
+header{padding:14px 18px}
+h1{font-size:18px;margin:0 0 4px}
+p.note{font-size:13px;margin:0;color:#555;line-height:1.6}
+svg{width:100%;height:auto;display:block;background:#cfe3ee}
+.lg{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 18px;font-size:13px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border:1.5px solid #333;display:inline-block}
+.t{font-size:13px;fill:#222;text-anchor:middle}
+.tb{font-size:15px;font-weight:700;fill:#222;text-anchor:middle}
+.ts{font-size:11px;fill:#333;text-anchor:middle}
+</style>
+</head>
+<body>
+<header>
+<h1>世界図（案）</h1>
+<p class="note">想像で置いた配置です。決まっているのは、どんな国がいくつあるかと、国どうしの関わりだけ。場所・広さ・形は、見て直してください。</p>
+</header>
+<svg viewBox="0 0 1000 720" role="img" aria-label="世界図（案）">
+  <!-- 陸地 -->
+  <path d="M90 190 Q120 90 300 80 Q480 40 680 80 Q880 90 920 230 Q960 380 900 520 Q850 650 650 670 Q450 700 250 660 Q80 620 70 440 Q60 300 90 190Z" fill="#e9e2c8" stroke="#8a7f5a" stroke-width="2"/>
+
+  <!-- 人が住んでいない土地 -->
+  <ellipse cx="640" cy="610" rx="130" ry="46" fill="#ecd9a0" stroke="#a88f3c" stroke-dasharray="6 4"/>
+  <text class="ts" x="640" y="608">砂の荒れ地</text><text class="ts" x="640" y="622">人は住んでいない</text>
+  <ellipse cx="130" cy="500" rx="58" ry="80" fill="#b9d4a8" stroke="#5c8a47" stroke-dasharray="6 4"/>
+  <text class="ts" x="130" y="498">深い森</text><text class="ts" x="130" y="512">人は住んでいない</text>
+  <ellipse cx="500" cy="62" rx="150" ry="34" fill="#e3edf2" stroke="#7e9db0" stroke-dasharray="6 4"/>
+  <text class="ts" x="500" y="60">凍てつく北の山</text><text class="ts" x="500" y="74">人は住んでいない</text>
+  <ellipse cx="500" cy="270" rx="90" ry="30" fill="#d8d2c0" stroke="#8a7f5a" stroke-dasharray="6 4"/>
+  <text class="ts" x="500" y="268">岩だらけの荒れ地</text><text class="ts" x="500" y="282">人は住んでいない</text>
+
+  <!-- 大国 -->
+  <ellipse cx="230" cy="320" rx="135" ry="150" fill="#e8a49a" stroke="#933" stroke-width="2.5"/>
+  <text class="tb" x="230" y="292">大国</text>
+  <text class="t" x="230" y="314">世界統一を目指す</text>
+  <text class="ts" x="230" y="334">王の願いは公に明かされている</text>
+  <text class="ts" x="230" y="350">本当の願いが別にある（裏のある王）</text>
+
+  <ellipse cx="790" cy="340" rx="125" ry="140" fill="#e8a49a" stroke="#933" stroke-width="2.5"/>
+  <text class="tb" x="790" y="312">大国</text>
+  <text class="t" x="790" y="334">世界統一を目指す</text>
+  <text class="ts" x="790" y="354">王の願いは言っている通り</text>
+
+  <ellipse cx="530" cy="170" rx="112" ry="55" fill="#a7c9ea" stroke="#24578a" stroke-width="2.5"/>
+  <text class="tb" x="530" y="162">大国</text>
+  <text class="t" x="530" y="182">プレイヤーが興した国</text>
+  <text class="ts" x="530" y="198">願いは誰か一人に。誰にするかでもめる</text>
+
+  <ellipse cx="450" cy="540" rx="120" ry="70" fill="#c9e3a4" stroke="#4d7a21" stroke-width="2.5"/>
+  <text class="tb" x="450" y="532">大国</text>
+  <text class="t" x="450" y="552">暮らしが第一</text>
+  <text class="ts" x="450" y="568">願いを渡すことも厭わない</text>
+
+  <!-- 小国 -->
+  <circle cx="345" cy="215" r="44" fill="#f4d6a8" stroke="#a5651b" stroke-width="2"/>
+  <text class="ts" x="345" y="206">小国</text><text class="ts" x="345" y="220">半分飲まれている</text><text class="ts" x="345" y="234">国の中で意見が割れる</text>
+
+  <circle cx="500" cy="365" r="48" fill="#f4d6a8" stroke="#a5651b" stroke-width="2"/>
+  <text class="ts" x="500" y="356">小国</text><text class="ts" x="500" y="370">裏のある王の弱みを握る</text><text class="ts" x="500" y="384">大国に逆らう</text>
+
+  <circle cx="640" cy="470" r="42" fill="#f4d6a8" stroke="#a5651b" stroke-width="2"/>
+  <text class="ts" x="640" y="465">小国</text><text class="ts" x="640" y="479">商いで栄える</text>
+
+  <circle cx="165" cy="600" r="42" fill="#f4d6a8" stroke="#a5651b" stroke-width="2"/>
+  <text class="ts" x="165" y="592">小国</text><text class="ts" x="165" y="606">王の災いを</text><text class="ts" x="165" y="620">見張ってきた</text>
+
+  <circle cx="870" cy="150" r="58" fill="#c9b6e0" stroke="#5a3d85" stroke-width="2"/>
+  <text class="ts" x="870" y="128">小国</text><text class="ts" x="870" y="142">魔物が王様</text><text class="ts" x="870" y="156">住人だけ</text><text class="ts" x="870" y="170">基本は入れない</text><text class="ts" x="870" y="184">鉱石が採れる</text>
+
+  <!-- 空き -->
+  <circle cx="320" cy="500" r="30" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="5 5"/>
+  <text class="ts" x="320" y="504">空き</text>
+  <circle cx="680" cy="200" r="34" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="5 5"/>
+  <text class="ts" x="680" y="204">空き</text>
+  <circle cx="900" cy="470" r="34" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="5 5"/>
+  <text class="ts" x="900" y="474">空き</text>
+  <circle cx="130" cy="150" r="30" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="5 5"/>
+  <text class="ts" x="130" y="154">空き</text>
+
+  <!-- 国に属さない集団 -->
+  <polygon points="300,610 322,632 300,654 278,632" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text class="ts" x="300" y="672">国に属さない集団（例）</text>
+  <polygon points="800,560 822,582 800,604 778,582" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text class="ts" x="800" y="622">国に属さない集団（例）</text>
+  <text class="t" x="500" y="710" style="fill:#555">海（まわり）</text>
+</svg>
+<div class="lg">
+  <span><i class="sw" style="background:#e8a49a"></i>大国（世界統一を目指す）</span>
+  <span><i class="sw" style="background:#a7c9ea"></i>大国（プレイヤーが興した国）</span>
+  <span><i class="sw" style="background:#c9e3a4"></i>大国（暮らしが第一）</span>
+  <span><i class="sw" style="background:#f4d6a8"></i>小国</span>
+  <span><i class="sw" style="background:#c9b6e0"></i>魔物が王様の国</span>
+  <span><i class="sw" style="background:#fff;border-style:dashed"></i>空き（まだ出ていない国が入る）</span>
+  <span><i class="sw" style="background:#ecd9a0;border-style:dashed"></i>人が住んでいない土地</span>
+  <span><i class="sw" style="background:#fff;transform:rotate(45deg)"></i>国に属さない集団</span>
+</div>
+</body>
+</html>
